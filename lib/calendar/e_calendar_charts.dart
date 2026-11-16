@@ -21,6 +21,7 @@ class const ECalendarCharts({
   required final String Function(num quantity) formatMeasure,
   final List<ECalendarInstantQuantity> instantQuantities = const [],
   final DateTime? now,
+  final int initialVisibleDayCount = EChartVisibleRange.defaultVisibleDayCount,
 }) extends StatefulWidget {
   static const measureBarColor = Color(0xFFD4B84C);
 
@@ -68,9 +69,10 @@ class _ECalendarChartsState() extends State<ECalendarCharts> {
     );
     if (_filledDays.isEmpty) return;
     final next = resetWindow
-        ? EChartVisibleRange.lastYearThrough(
+        ? EChartVisibleRange.trailingDaysThrough(
             earliest: _filledDays.first.date,
             latest: through,
+            dayCount: widget.initialVisibleDayCount,
           )
         : _visibleRange.value.clampedTo(
             earliest: _filledDays.first.date,
@@ -92,9 +94,10 @@ class _ECalendarChartsState() extends State<ECalendarCharts> {
       final today = DateTime.now().startOfDay;
       return EChartVisibleRange(start: today, end: today);
     }
-    return EChartVisibleRange.lastYearThrough(
+    return EChartVisibleRange.trailingDaysThrough(
       earliest: filled.first.date,
       latest: _throughDay(filled),
+      dayCount: widget.initialVisibleDayCount,
     );
   }
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -80,7 +82,7 @@ class const _RangeScrubberSurface({
 }
 
 class _RangeScrubberSurfaceState() extends State<_RangeScrubberSurface> {
-  static const _handleHitPx = 20.0;
+  static const _handleReachIntoWindowPx = 36.0;
 
   _RangeScrubberGrab? _grab;
   EChartVisibleRange? _rangeAtGrab;
@@ -164,20 +166,16 @@ class _RangeScrubberSurfaceState() extends State<_RangeScrubberSurface> {
     }
   }
 
+  /// Touches outside the window always grab the nearer handle. Inside, each
+  /// handle reaches up to a third of the window so a narrow window can still
+  /// be panned from its middle.
   _RangeScrubberGrab _grabAt(double x, double width) {
     final left = _xForDate(widget.visible.start, width);
     final right = _xForDate(widget.visible.end, width);
-    final mid = (left + right) / 2;
-    if (x <= mid) {
-      if ((x - left).abs() <= _handleHitPx) {
-        return _RangeScrubberGrab.startHandle;
-      }
-      if (x >= left && x <= right) return _RangeScrubberGrab.visiblePane;
-      return _RangeScrubberGrab.startHandle;
-    }
-    if ((x - right).abs() <= _handleHitPx) return _RangeScrubberGrab.endHandle;
-    if (x >= left && x <= right) return _RangeScrubberGrab.visiblePane;
-    return _RangeScrubberGrab.endHandle;
+    final handleReach = math.min(_handleReachIntoWindowPx, (right - left) / 3);
+    if (x <= left + handleReach) return _RangeScrubberGrab.startHandle;
+    if (x >= right - handleReach) return _RangeScrubberGrab.endHandle;
+    return _RangeScrubberGrab.visiblePane;
   }
 
   double _xForDate(DateTime date, double width) {

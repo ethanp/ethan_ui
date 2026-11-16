@@ -156,7 +156,7 @@ void main() {
     expect(find.byType(EChartAllTimeRangeScrubber), findsOneWidget);
     final today = DateTime.now().startOfDay;
     final through = last.isAfter(today) ? last : today;
-    final defaultVisible = EChartVisibleRange.lastYearThrough(
+    final defaultVisible = EChartVisibleRange.trailingDaysThrough(
       earliest: first,
       latest: through,
     );

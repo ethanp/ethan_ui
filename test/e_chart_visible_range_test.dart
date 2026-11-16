@@ -6,7 +6,7 @@ void main() {
   final latest = DateTime(2026, 9, 12);
 
   test('last year through latest is 365 inclusive days', () {
-    final visible = EChartVisibleRange.lastYearThrough(
+    final visible = EChartVisibleRange.trailingDaysThrough(
       earliest: earliest,
       latest: latest,
     );
@@ -15,8 +15,19 @@ void main() {
     expect(visible.inclusiveDayCount, 365);
   });
 
+  test('a 60-day window ends at latest and spans 60 inclusive days', () {
+    final visible = EChartVisibleRange.trailingDaysThrough(
+      earliest: earliest,
+      latest: latest,
+      dayCount: 60,
+    );
+    expect(visible.end, DateTime(2026, 9, 12));
+    expect(visible.start, DateTime(2026, 7, 15));
+    expect(visible.inclusiveDayCount, 60);
+  });
+
   test('history shorter than a year uses the full span', () {
-    final visible = EChartVisibleRange.lastYearThrough(
+    final visible = EChartVisibleRange.trailingDaysThrough(
       earliest: DateTime(2026, 8, 1),
       latest: DateTime(2026, 9, 12),
     );

@@ -7,18 +7,19 @@ class const EChartVisibleRange({
   static const defaultVisibleDayCount = 365;
   static const minVisibleDayCount = 7;
 
-  factory lastYearThrough({
+  factory trailingDaysThrough({
     required DateTime earliest,
     required DateTime latest,
+    int dayCount = defaultVisibleDayCount,
   }) {
     final fullStart = earliest.startOfDay;
     final fullEnd = latest.startOfDay;
     if (!fullStart.isBefore(fullEnd)) {
       return EChartVisibleRange(start: fullEnd, end: fullEnd);
     }
-    final yearStart = fullEnd.shiftedByDays(-(defaultVisibleDayCount - 1));
+    final trailingStart = fullEnd.shiftedByDays(-(dayCount - 1));
     return EChartVisibleRange(
-      start: yearStart.isBefore(fullStart) ? fullStart : yearStart,
+      start: trailingStart.isBefore(fullStart) ? fullStart : trailingStart,
       end: fullEnd,
     );
   }
