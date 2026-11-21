@@ -166,4 +166,31 @@ void main() {
       expect(labelParagraph.didExceedMaxLines, isFalse, reason: label);
     }
   });
+
+  testWidgets('a readable measure in an equal-height row does not overflow', (
+    tester,
+  ) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.binding.setSurfaceSize(const Size(2000, 800));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: EBalancedRowsTileGrid(
+              minTileWidth: 200,
+              tiles: [
+                Column(
+                  children: [
+                    EReadableMeasure(maxWidth: 120, child: Text('word ' * 60)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
