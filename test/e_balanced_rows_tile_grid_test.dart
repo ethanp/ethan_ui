@@ -1,5 +1,6 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 
@@ -140,4 +141,29 @@ void main() {
       expect(scales.every((scale) => scale >= 1.0 && scale <= 1.4), isTrue);
     });
   }
+
+  testWidgets('row labels fit at a large system text size', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+          child: Scaffold(
+            body: EAlignedFigureColumns(
+              labelStyle: const TextStyle(fontSize: 12),
+              rows: [
+                EFigureRow(label: 'of pay', figures: const [Text('47%')]),
+                EFigureRow(label: 'target', figures: const [Text('\$9.8k')]),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    for (final label in ['of pay', 'target']) {
+      final RenderParagraph labelParagraph = tester.renderObject(
+        find.text(label),
+      );
+      expect(labelParagraph.didExceedMaxLines, isFalse, reason: label);
+    }
+  });
 }

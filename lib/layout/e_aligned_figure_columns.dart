@@ -10,7 +10,8 @@ class const EFigureRow({
   required final List<Widget> figures,
 });
 
-/// A label column sized to its widest label, then right-aligned figure
+/// A label column sized to its widest label as [Text] will draw it (inherited
+/// style and system text size included), then right-aligned figure
 /// columns capped at [maxFigureColumnWidth], so figures stay beside their
 /// labels however wide the table is given. Width left over sits to the right.
 ///
@@ -30,10 +31,13 @@ class const EAlignedFigureColumns({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final double labelColumnWidth = [
-      ...rows.map((row) => row.label),
-      ...labelsToAlignWith,
-    ].widestLaidOutWidth(labelStyle).ceilToDouble();
+    final double labelColumnWidth =
+        [...rows.map((row) => row.label), ...labelsToAlignWith]
+            .widestLaidOutWidth(
+              DefaultTextStyle.of(context).style.merge(labelStyle),
+              textScaler: MediaQuery.textScalerOf(context),
+            )
+            .ceilToDouble();
     final double figureColumnWidth = EWidthScaledType.of(context)
         .length(maxFigureColumnWidth * ELayout.typeScale);
     return Column(
