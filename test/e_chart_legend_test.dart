@@ -1,5 +1,5 @@
 import 'package:ethan_ui/ethan_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -23,11 +23,7 @@ void main() {
       MaterialApp(
         theme: ETheme.material3Dark,
         home: Scaffold(
-          body: ListView(
-            children: [
-              EChartLegend(entries: _entries),
-            ],
-          ),
+          body: ListView(children: [EChartLegend(entries: _entries)]),
         ),
       ),
     );
@@ -41,11 +37,7 @@ void main() {
       MaterialApp(
         theme: ETheme.material3Dark,
         home: Scaffold(
-          body: Row(
-            children: [
-              EChartLegend(entries: _entries),
-            ],
-          ),
+          body: Row(children: [EChartLegend(entries: _entries)]),
         ),
       ),
     );

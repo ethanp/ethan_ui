@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app_launch/error_bus.dart';
 import 'error_snack_bar.dart';

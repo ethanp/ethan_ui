@@ -1,7 +1,6 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _style = AppLogViewerStyle(
@@ -70,25 +69,6 @@ void main() {
       find.textContaining('logged while Expanded is building'),
       findsOneWidget,
     );
-  });
-
-  testWidgets('AppLogViewer injects MaterialLocalizations under CupertinoApp', (
-    tester,
-  ) async {
-    _seedLogs();
-
-    await tester.pumpWidget(
-      CupertinoApp(
-        home: CupertinoPageScaffold(
-          child: SizedBox(height: 400, child: AppLogViewer(style: _style)),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('INFO|Test'), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget);
-    expect(find.byIcon(Icons.clear_all), findsOneWidget);
   });
 }
 

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
 import '../theme/e_layout.dart';

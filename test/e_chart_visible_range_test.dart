@@ -75,9 +75,6 @@ void main() {
       latest: latest,
     );
     expect(shifted.end, latest);
-    expect(
-      shifted.inclusiveDayCount,
-      visible.inclusiveDayCount,
-    );
+    expect(shifted.inclusiveDayCount, visible.inclusiveDayCount);
   });
 }

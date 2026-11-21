@@ -1,5 +1,5 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../chart/e_chart_value_scale.dart';
 import '../chart/e_chart_y_labels.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Layout tokens for the machined-console theme: radii, spacing, type scale.
 abstract final class ELayout() {

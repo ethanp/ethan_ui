@@ -1,7 +1,7 @@
 import 'package:ethan_ui/calendar/e_day_so_far_versus_window_chart.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -67,10 +67,7 @@ void main() {
     expect(pointIds.take(20).toList(), [
       for (var day = 1; day <= 20; day++) DateTime(2026, 9, day),
     ]);
-    expect(
-      pointIds.last,
-      lastObserved.isAfter(today) ? lastObserved : today,
-    );
+    expect(pointIds.last, lastObserved.isAfter(today) ? lastObserved : today);
   });
 
   testWidgets(
@@ -196,10 +193,7 @@ void main() {
       tester,
       fullStart: first,
       fullEnd: through,
-      visible: EChartVisibleRange(
-        start: afterScrub.start,
-        end: afterScrub.end,
-      ),
+      visible: EChartVisibleRange(start: afterScrub.start, end: afterScrub.end),
     );
   });
 
@@ -220,11 +214,7 @@ void main() {
                   quantity: 14,
                   isActive: true,
                 ),
-                ECalendarDailyMeasure(
-                  date: today,
-                  quantity: 4,
-                  isActive: true,
-                ),
+                ECalendarDailyMeasure(date: today, quantity: 4, isActive: true),
               ],
               instantQuantities: [
                 ECalendarInstantQuantity(

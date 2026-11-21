@@ -1,5 +1,5 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'log_text_view.dart';
 
@@ -107,7 +107,7 @@ class _AppLogViewerState() extends State<AppLogViewer> {
 
   @override
   Widget build(BuildContext context) {
-    final viewer = Material(
+    return Material(
       color: widget.style.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(widget.style.radius),
@@ -122,24 +122,6 @@ class _AppLogViewerState() extends State<AppLogViewer> {
           _logTextPane(),
         ],
       ),
-    );
-
-    // Material TextField / IconButton need MaterialLocalizations; CupertinoApp
-    // hosts (workouts, etc.) do not provide them unless we inject here.
-    if (Localizations.of<MaterialLocalizations>(
-          context,
-          MaterialLocalizations,
-        ) !=
-        null) {
-      return viewer;
-    }
-    return Localizations(
-      locale: Localizations.maybeLocaleOf(context) ?? const Locale('en', 'US'),
-      delegates: const [
-        DefaultMaterialLocalizations.delegate,
-        DefaultWidgetsLocalizations.delegate,
-      ],
-      child: viewer,
     );
   }
 

@@ -1,14 +1,14 @@
 import 'package:ethan_ui/ethan_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('shows selectable error text and an email button', (tester) async {
+  testWidgets('shows selectable error text and an email button', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(
-          body: ErrorSnackBar(message: 'PostgREST conflict: 409'),
-        ),
+        home: Scaffold(body: ErrorSnackBar(message: 'PostgREST conflict: 409')),
       ),
     );
 
@@ -23,10 +23,8 @@ void main() {
           body: Builder(
             builder: (context) {
               return TextButton(
-                onPressed: () => ErrorSnackBar.show(
-                  context,
-                  message: 'Upload failed',
-                ),
+                onPressed: () =>
+                    ErrorSnackBar.show(context, message: 'Upload failed'),
                 child: const Text('Show'),
               );
             },

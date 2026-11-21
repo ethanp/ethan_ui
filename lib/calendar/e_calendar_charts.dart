@@ -1,5 +1,5 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../chart/e_chart.dart';
 import '../chart/e_chart_all_time_range_scrubber.dart';

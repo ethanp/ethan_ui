@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_chart_axis.dart';
 import 'e_chart_value_scale.dart';

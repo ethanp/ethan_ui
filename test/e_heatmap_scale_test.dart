@@ -54,27 +54,30 @@ void main() {
       expect(scale.captionFor(EHeatmapIntensity.peak), '≤0');
     });
 
-    test('splits observed days into equal-count bands with cell-unit captions', () {
-      final scale = EPeriodQuartileHeatmapScale(
-        observedQuantities: const [1, 2, 3, 4, 5, 6, 7, 8],
-        legendTitle: 'uses/day · period quartiles',
-        captionForQuantity: (quantity) => '≤${quantity.round()}',
-      );
-      expect(scale.levelFor(0), EHeatmapIntensity.none);
-      expect(scale.levelFor(1), EHeatmapIntensity.low);
-      expect(scale.levelFor(2), EHeatmapIntensity.low);
-      expect(scale.levelFor(3), EHeatmapIntensity.mid);
-      expect(scale.levelFor(4), EHeatmapIntensity.mid);
-      expect(scale.levelFor(5), EHeatmapIntensity.high);
-      expect(scale.levelFor(6), EHeatmapIntensity.high);
-      expect(scale.levelFor(7), EHeatmapIntensity.peak);
-      expect(scale.levelFor(8), EHeatmapIntensity.peak);
-      expect(scale.captionFor(EHeatmapIntensity.none), '≤0');
-      expect(scale.captionFor(EHeatmapIntensity.low), '≤2');
-      expect(scale.captionFor(EHeatmapIntensity.mid), '≤4');
-      expect(scale.captionFor(EHeatmapIntensity.high), '≤6');
-      expect(scale.captionFor(EHeatmapIntensity.peak), '≤8');
-    });
+    test(
+      'splits observed days into equal-count bands with cell-unit captions',
+      () {
+        final scale = EPeriodQuartileHeatmapScale(
+          observedQuantities: const [1, 2, 3, 4, 5, 6, 7, 8],
+          legendTitle: 'uses/day · period quartiles',
+          captionForQuantity: (quantity) => '≤${quantity.round()}',
+        );
+        expect(scale.levelFor(0), EHeatmapIntensity.none);
+        expect(scale.levelFor(1), EHeatmapIntensity.low);
+        expect(scale.levelFor(2), EHeatmapIntensity.low);
+        expect(scale.levelFor(3), EHeatmapIntensity.mid);
+        expect(scale.levelFor(4), EHeatmapIntensity.mid);
+        expect(scale.levelFor(5), EHeatmapIntensity.high);
+        expect(scale.levelFor(6), EHeatmapIntensity.high);
+        expect(scale.levelFor(7), EHeatmapIntensity.peak);
+        expect(scale.levelFor(8), EHeatmapIntensity.peak);
+        expect(scale.captionFor(EHeatmapIntensity.none), '≤0');
+        expect(scale.captionFor(EHeatmapIntensity.low), '≤2');
+        expect(scale.captionFor(EHeatmapIntensity.mid), '≤4');
+        expect(scale.captionFor(EHeatmapIntensity.high), '≤6');
+        expect(scale.captionFor(EHeatmapIntensity.peak), '≤8');
+      },
+    );
 
     test('shades lerp toward either side of their quartile', () {
       final scale = EPeriodQuartileHeatmapScale(
@@ -92,19 +95,22 @@ void main() {
       );
     });
 
-    test('period max is always peak even when it equals the 75th percentile', () {
-      final scale = EPeriodQuartileHeatmapScale(
-        observedQuantities: const [10, 20, 20, 30, 30, 40, 40, 40],
-        legendTitle: 'dosage · period quartiles',
-        captionForQuantity: (quantity) => '${quantity.round()}mg',
-      );
-      expect(scale.captionFor(EHeatmapIntensity.high), '40mg');
-      expect(scale.captionFor(EHeatmapIntensity.peak), '40mg');
-      expect(scale.levelFor(40), EHeatmapIntensity.peak);
-      expect(scale.intensityFor(40), 1);
-      expect(scale.intensityFor(30), lessThan(1));
-      expect(scale.intensityFor(10), greaterThan(0));
-    });
+    test(
+      'period max is always peak even when it equals the 75th percentile',
+      () {
+        final scale = EPeriodQuartileHeatmapScale(
+          observedQuantities: const [10, 20, 20, 30, 30, 40, 40, 40],
+          legendTitle: 'dosage · period quartiles',
+          captionForQuantity: (quantity) => '${quantity.round()}mg',
+        );
+        expect(scale.captionFor(EHeatmapIntensity.high), '40mg');
+        expect(scale.captionFor(EHeatmapIntensity.peak), '40mg');
+        expect(scale.levelFor(40), EHeatmapIntensity.peak);
+        expect(scale.intensityFor(40), 1);
+        expect(scale.intensityFor(30), lessThan(1));
+        expect(scale.intensityFor(10), greaterThan(0));
+      },
+    );
 
     test('does not use fraction of the period max', () {
       final scale = EPeriodQuartileHeatmapScale(

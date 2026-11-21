@@ -1,6 +1,6 @@
 import 'package:ethan_ui/calendar/e_day_so_far_versus_window_chart.dart';
 import 'package:ethan_ui/ethan_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class const _Dose({
@@ -12,7 +12,9 @@ class const _Dose({
 void main() {
   final today = DateTime(2026, 10, 4);
 
-  testWidgets('scrubbing reads the window average at that hour', (tester) async {
+  testWidgets('scrubbing reads the window average at that hour', (
+    tester,
+  ) async {
     final now = DateTime(2026, 10, 4, 20);
     await _pump(
       tester,
@@ -31,7 +33,9 @@ void main() {
     expect(_averageAsOf(tester), '8 PM');
     expect(find.byKey(const ValueKey('clear-as-of-now')), findsNothing);
 
-    final plot = tester.getRect(find.byKey(const ValueKey('today-versus-window')));
+    final plot = tester.getRect(
+      find.byKey(const ValueKey('today-versus-window')),
+    );
     await tester.dragFrom(plot.center, Offset(-plot.width * 0.35, 0));
     await tester.pumpAndSettle();
 
@@ -147,7 +151,13 @@ List<ECalendarInstantQuantity> _instants({
   for (final dose in todayDoses) {
     instants.add(
       ECalendarInstantQuantity(
-        at: DateTime(today.year, today.month, today.day, dose.hour, dose.minute),
+        at: DateTime(
+          today.year,
+          today.month,
+          today.day,
+          dose.hour,
+          dose.minute,
+        ),
         quantity: dose.quantity,
       ),
     );

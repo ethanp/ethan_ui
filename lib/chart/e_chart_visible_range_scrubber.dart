@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_chart_axis.dart';
 import '../theme/e_chart_date_scale.dart';

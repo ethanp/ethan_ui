@@ -1,6 +1,5 @@
-import 'package:flutter/cupertino.dart';
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One rendered log line for [LogTextView].
 class const LogTextLine({
@@ -326,17 +325,8 @@ class _LogTextViewState() extends State<LogTextView> {
   }
 
   Widget _selectableLogLines(List<LogTextLine> logLines) {
-    // Cupertino SelectableRegion — Material SelectionArea needs
-    // MaterialLocalizations that CupertinoApp does not provide.
-    return SelectableRegion(
+    return SelectionArea(
       focusNode: _selectionFocusNode,
-      selectionControls: cupertinoTextSelectionHandleControls,
-      contextMenuBuilder: (context, selectableRegionState) {
-        return CupertinoAdaptiveTextSelectionToolbar.buttonItems(
-          anchors: selectableRegionState.contextMenuAnchors,
-          buttonItems: selectableRegionState.contextMenuButtonItems,
-        );
-      },
       child: ListView.builder(
         controller: _scrollController,
         reverse:

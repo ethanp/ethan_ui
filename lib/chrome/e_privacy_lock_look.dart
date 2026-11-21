@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// PIN pad and app-switcher shield look — same as viant_ios.
 abstract final class EPrivacyLockLook() {
