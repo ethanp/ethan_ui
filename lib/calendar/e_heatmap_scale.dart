@@ -50,7 +50,8 @@ class EFixedThresholdHeatmapScale({
     var fromIntensity = 0.0;
     for (var bandIndex = 1; bandIndex < bands.length; bandIndex++) {
       final toBound = bands[bandIndex].upperBound;
-      final toIntensity = EHeatmapIntensity.values[bandIndex].percentOfMax / 100;
+      final toIntensity =
+          EHeatmapIntensity.values[bandIndex].percentOfMax / 100;
       if (!toBound.isFinite) return toIntensity;
       if (quantity <= toBound) {
         return EHeatmapIntensity.intensityBetweenBounds(
@@ -98,9 +99,24 @@ class EPeriodQuartileHeatmapScale({
     final bounds = <double>[];
     final intensities = <double>[];
     _addUniqueStop(bounds, intensities, 0, 0);
-    _addUniqueStop(bounds, intensities, _quartileUpperBound(25).toDouble(), 0.25);
-    _addUniqueStop(bounds, intensities, _quartileUpperBound(50).toDouble(), 0.50);
-    _addUniqueStop(bounds, intensities, _quartileUpperBound(75).toDouble(), 0.75);
+    _addUniqueStop(
+      bounds,
+      intensities,
+      _quartileUpperBound(25).toDouble(),
+      0.25,
+    );
+    _addUniqueStop(
+      bounds,
+      intensities,
+      _quartileUpperBound(50).toDouble(),
+      0.50,
+    );
+    _addUniqueStop(
+      bounds,
+      intensities,
+      _quartileUpperBound(75).toDouble(),
+      0.75,
+    );
     _addUniqueStop(bounds, intensities, _quartileUpperBound(100).toDouble(), 1);
     var fromBound = bounds.first;
     var fromIntensity = intensities.first;

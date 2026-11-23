@@ -14,11 +14,14 @@ class const EDonut({
   final double thickness = 22,
   final double gapRadians = 0.04,
 }) extends StatelessWidget {
-
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _EDonutPainter(slices: slices, thickness: thickness, gapRadians: gapRadians),
+      painter: _EDonutPainter(
+        slices: slices,
+        thickness: thickness,
+        gapRadians: gapRadians,
+      ),
       child: const SizedBox.expand(),
     );
   }
@@ -29,7 +32,6 @@ class _EDonutPainter({
   required final double thickness,
   required final double gapRadians,
 }) extends CustomPainter {
-
   @override
   void paint(Canvas canvas, Size size) {
     final total = slices.fold<double>(0, (sum, slice) => sum + slice.value);

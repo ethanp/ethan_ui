@@ -28,10 +28,8 @@ enum EHeatmapIntensity({
     return '≤${quantity.round()}%';
   }
 
-  static BorderSide get cellHairline => BorderSide(
-    color: EColors.borderStrong.withValues(alpha: 0.45),
-    width: 1,
-  );
+  static BorderSide get cellHairline =>
+      BorderSide(color: EColors.borderStrong.withValues(alpha: 0.45), width: 1);
 
   static const Color todayRing = Color(0xFF9E9464);
 

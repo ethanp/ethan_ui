@@ -167,11 +167,8 @@ class EChartDateScale({
     return '$month ${date.year % 100}';
   }
 
-  String _dayCaption(DateTime date) => dayCaption(
-    date,
-    rangeStart: _rangeStart,
-    rangeEnd: _rangeEnd,
-  );
+  String _dayCaption(DateTime date) =>
+      dayCaption(date, rangeStart: _rangeStart, rangeEnd: _rangeEnd);
 
   static String dayCaption(
     DateTime date, {

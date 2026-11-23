@@ -37,11 +37,7 @@ class const EChartBarsPaint<T extends Object>({
       );
       final radius = Radius.circular(math.min(3, bar.height));
       canvas.drawRRect(
-        RRect.fromRectAndCorners(
-          bar,
-          topLeft: radius,
-          topRight: radius,
-        ),
+        RRect.fromRectAndCorners(bar, topLeft: radius, topRight: radius),
         Paint()..color = point.color ?? seriesItem.color,
       );
       final isSelected =
@@ -50,11 +46,7 @@ class const EChartBarsPaint<T extends Object>({
           selectedPoint!.pointId == point.id;
       if (!isSelected) continue;
       canvas.drawRRect(
-        RRect.fromRectAndCorners(
-          bar,
-          topLeft: radius,
-          topRight: radius,
-        ),
+        RRect.fromRectAndCorners(bar, topLeft: radius, topRight: radius),
         Paint()
           ..color = EColors.textPrimary
           ..style = PaintingStyle.stroke

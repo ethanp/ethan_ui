@@ -57,7 +57,6 @@ class const EChartSeries<T extends Object>._({
   final EChartPointHits hits = EChartPointHits.include,
   final String? label,
 }) {
-
   factory line({
     required String id,
     required List<EChartPoint<T>> points,

@@ -96,7 +96,11 @@ class const ErrorSnackBar({
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
             onPressed: onDismiss,
-            icon: const Icon(Icons.close, color: EColors.textTertiary, size: 16),
+            icon: const Icon(
+              Icons.close,
+              color: EColors.textTertiary,
+              size: 16,
+            ),
           ),
       ],
     );
@@ -118,9 +122,7 @@ class const ErrorSnackBar({
         horizontal: ELayout.spaceMd,
         vertical: ELayout.spaceSm,
       ),
-      shape: const RoundedRectangleBorder(
-        borderRadius: ELayout.borderRadiusSm,
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: ELayout.borderRadiusSm),
     );
 
     return Wrap(

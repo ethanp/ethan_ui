@@ -35,7 +35,7 @@ class const EChartVisibleRangeScrubber({
       label:
           semanticLabel ??
           'Available ${EChartDateScale.daySpan(start: axisStart, end: axisEnd, rangeStart: axisStart, rangeEnd: axisEnd)}. '
-          'Current ${EChartDateScale.daySpan(start: visible.start, end: visible.end, rangeStart: axisStart, rangeEnd: axisEnd)}.',
+              'Current ${EChartDateScale.daySpan(start: visible.start, end: visible.end, rangeStart: axisStart, rangeEnd: axisEnd)}.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -96,20 +96,17 @@ class _RangeScrubberSurfaceState() extends State<_RangeScrubberSurface> {
         _ScrubberHorizontalDragRecognizer:
             GestureRecognizerFactoryWithHandlers<
               _ScrubberHorizontalDragRecognizer
-            >(
-              _ScrubberHorizontalDragRecognizer.new,
-              (recognizer) {
-                recognizer
-                  ..onStart = _beginDrag
-                  ..onUpdate = _updateDrag
-                  ..onEnd = (_) {
-                    _grab = null;
-                  }
-                  ..onCancel = () {
-                    _grab = null;
-                  };
-              },
-            ),
+            >(_ScrubberHorizontalDragRecognizer.new, (recognizer) {
+              recognizer
+                ..onStart = _beginDrag
+                ..onUpdate = _updateDrag
+                ..onEnd = (_) {
+                  _grab = null;
+                }
+                ..onCancel = () {
+                  _grab = null;
+                };
+            }),
       },
       child: CustomPaint(
         painter: _ScrubberTrackBackdrop(plot: widget.plot),
@@ -181,7 +178,9 @@ class _RangeScrubberSurfaceState() extends State<_RangeScrubberSurface> {
   double _xForDate(DateTime date, double width) {
     final spanDays = widget.fullEnd.difference(widget.fullStart).inDays;
     if (spanDays <= 0 || width <= 0) return 0;
-    return date.startOfDay.difference(widget.fullStart).inDays / spanDays * width;
+    return date.startOfDay.difference(widget.fullStart).inDays /
+        spanDays *
+        width;
   }
 
   DateTime _dateAtX(double x, double width) {
@@ -198,7 +197,8 @@ class _RangeScrubberSurfaceState() extends State<_RangeScrubberSurface> {
   }
 }
 
-class _ScrubberHorizontalDragRecognizer() extends HorizontalDragGestureRecognizer {
+class _ScrubberHorizontalDragRecognizer()
+    extends HorizontalDragGestureRecognizer {
   @override
   void addAllowedPointer(PointerDownEvent event) {
     super.addAllowedPointer(event);
@@ -206,9 +206,8 @@ class _ScrubberHorizontalDragRecognizer() extends HorizontalDragGestureRecognize
   }
 }
 
-class _ScrubberTrackBackdrop({
-  required final CustomPainter plot,
-}) extends CustomPainter {
+class _ScrubberTrackBackdrop({required final CustomPainter plot})
+    extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final plotRect = RRect.fromRectAndRadius(

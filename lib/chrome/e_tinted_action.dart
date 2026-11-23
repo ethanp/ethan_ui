@@ -77,15 +77,11 @@ class ETintedAction extends StatelessWidget {
         _lineHeight(_compactSubtitleStyle, textScaler);
   }
 
-  static TextStyle get _compactTitleStyle => EText.label.small.copyWith(
-    letterSpacing: 0.2,
-    height: 1.15,
-  );
+  static TextStyle get _compactTitleStyle =>
+      EText.label.small.copyWith(letterSpacing: 0.2, height: 1.15);
 
-  static TextStyle get _compactSubtitleStyle => EText.caption.copyWith(
-    fontSize: ELayout.typeSize(11),
-    height: 1.15,
-  );
+  static TextStyle get _compactSubtitleStyle =>
+      EText.caption.copyWith(fontSize: ELayout.typeSize(11), height: 1.15);
 
   static double _lineHeight(TextStyle style, TextScaler textScaler) {
     final painter = TextPainter(

@@ -31,13 +31,10 @@ class const EAlignedFigureColumns({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final double labelColumnWidth =
-        [...rows.map((row) => row.label), ...labelsToAlignWith]
-            .widestLaidOutWidth(
-              DefaultTextStyle.of(context).style.merge(labelStyle),
-              textScaler: MediaQuery.textScalerOf(context),
-            )
-            .ceilToDouble();
+    final double labelColumnWidth = [
+      ...rows.map((row) => row.label),
+      ...labelsToAlignWith,
+    ].widestLaidOutWidthIn(context, labelStyle).ceilToDouble();
     final double figureColumnWidth = EWidthScaledType.of(context)
         .length(maxFigureColumnWidth * ELayout.typeScale);
     return Column(

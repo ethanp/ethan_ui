@@ -35,7 +35,11 @@ abstract final class ETrailingSevenDaySmoothedTotals() {
     }
 
     final filledDates = <DateTime>[];
-    for (var day = dates.first; !day.isAfter(last); day = day.shiftedByDays(1)) {
+    for (
+      var day = dates.first;
+      !day.isAfter(last);
+      day = day.shiftedByDays(1)
+    ) {
       filledDates.add(day);
     }
 

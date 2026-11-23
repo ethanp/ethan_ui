@@ -96,10 +96,7 @@ class _EContributionCalendarState<TId>()
           SizedBox(
             height: _ContributionChrome.cellExtent,
             width: 20,
-            child: Text(
-              label,
-              style: EText.caption.copyWith(fontSize: 9),
-            ),
+            child: Text(label, style: EText.caption.copyWith(fontSize: 9)),
           ),
       ],
     );
@@ -121,7 +118,9 @@ class _EContributionCalendarState<TId>()
     final firstOfMonth = DateTime(monthStart.year, monthStart.month, 1);
     var weekStart = firstOfMonth.shiftedByDays(-(firstOfMonth.weekday % 7));
     final weekColumns = <Widget>[];
-    while (weekStart.isBefore(DateTime(monthStart.year, monthStart.month + 1, 1))) {
+    while (weekStart.isBefore(
+      DateTime(monthStart.year, monthStart.month + 1, 1),
+    )) {
       final column = _weekColumn(weekStart, monthStart);
       if (column != null) weekColumns.add(column);
       weekStart = weekStart.shiftedByDays(7);
@@ -136,7 +135,11 @@ class _EContributionCalendarState<TId>()
           padding: const EdgeInsets.only(bottom: 4),
           child: Row(
             children: [
-              for (var weekIndex = 0; weekIndex < weekColumns.length; weekIndex++)
+              for (
+                var weekIndex = 0;
+                weekIndex < weekColumns.length;
+                weekIndex++
+              )
                 SizedBox(
                   width: _ContributionChrome.cellExtent,
                   child: weekIndex == 0
@@ -188,10 +191,12 @@ class _EContributionCalendarState<TId>()
       final isInMonth =
           date.year == monthStart.year && date.month == monthStart.month;
       if (!isInMonth || date.isBefore(_first) || date.isAfter(_last)) {
-        days.add(const SizedBox(
-          width: _ContributionChrome.cellExtent,
-          height: _ContributionChrome.cellExtent,
-        ));
+        days.add(
+          const SizedBox(
+            width: _ContributionChrome.cellExtent,
+            height: _ContributionChrome.cellExtent,
+          ),
+        );
         continue;
       }
       hasVisibleDay = true;

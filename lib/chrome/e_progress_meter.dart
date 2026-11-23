@@ -17,11 +17,7 @@ class const EProgressMeter({
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _labels(),
-        const SizedBox(height: 4),
-        _track(),
-      ],
+      children: [_labels(), const SizedBox(height: 4), _track()],
     );
   }
 

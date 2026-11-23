@@ -55,18 +55,31 @@ class const ETextField({
 
   static TextStyle get _fieldStyle => EText.body.medium;
 
-  /// Width of [text] in [style], plus [extra] trailing room (caret / typing).
+  /// Width of [text] as a field at [context] shows it ([style] over the
+  /// input style [TextField] takes from the theme, at the system text size), plus [extra] trailing
+  /// room (caret / typing).
   static double widthForText(
+    BuildContext context,
     String text, {
     TextStyle? style,
     double extra = _caretSlack,
   }) {
-    return text.laidOutWidth(style ?? _fieldStyle) + extra;
+    final ThemeData theme = Theme.of(context);
+    final TextStyle inputStyle =
+        (theme.useMaterial3
+                ? theme.textTheme.bodyLarge!
+                : theme.textTheme.titleMedium!)
+            .merge(style ?? _fieldStyle);
+    return text.laidOutWidth(
+          inputStyle,
+          textScaler: MediaQuery.textScalerOf(context),
+        ) +
+        extra;
   }
 
   /// Width that fits [count] wide digits plus field chrome.
-  static double widthForDigitCount(int count) {
-    return widthForText('8' * count) +
+  static double widthForDigitCount(BuildContext context, int count) {
+    return widthForText(context, '8' * count) +
         ELayout.spaceMd * 2 +
         EInput.outlineSm.borderSide.width * 2;
   }
@@ -89,6 +102,9 @@ class const ETextField({
       decoration: EInput.filled(hintText: hintText),
     );
     if (digitCount == null) return field;
-    return SizedBox(width: widthForDigitCount(digitCount!), child: field);
+    return SizedBox(
+      width: widthForDigitCount(context, digitCount!),
+      child: field,
+    );
   }
 }

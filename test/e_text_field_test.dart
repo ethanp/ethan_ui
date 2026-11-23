@@ -17,15 +17,16 @@ void main() {
     );
 
     final Size fieldSize = tester.getSize(find.byType(ETextField));
+    final BuildContext fieldContext = tester.element(find.byType(ETextField));
     final double figuresWidth = '88'.laidOutWidth(EText.body.medium);
     expect(
       fieldSize.width,
       greaterThanOrEqualTo(figuresWidth + ELayout.spaceMd * 2),
     );
-    expect(fieldSize.width, ETextField.widthForDigitCount(2));
+    expect(fieldSize.width, ETextField.widthForDigitCount(fieldContext, 2));
     expect(
-      ETextField.widthForDigitCount(2),
-      ETextField.widthForText('88') +
+      ETextField.widthForDigitCount(fieldContext, 2),
+      ETextField.widthForText(fieldContext, '88') +
           ELayout.spaceMd * 2 +
           EInput.outlineSm.borderSide.width * 2,
     );

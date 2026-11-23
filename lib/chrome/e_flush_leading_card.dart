@@ -31,10 +31,7 @@ class const EFlushLeadingCard({
       kind: kind,
       onActivated: onActivated,
       borderRadius: borderRadius,
-      child: ClipRRect(
-        borderRadius: borderRadius,
-        child: _flushBody(),
-      ),
+      child: ClipRRect(borderRadius: borderRadius, child: _flushBody()),
     );
   }
 
