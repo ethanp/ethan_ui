@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 
 import '../theme/e_colors.dart';
+import 'e_chart_glaze.dart';
 import 'e_chart_plot.dart';
 import 'e_chart_selected_point.dart';
 import 'e_chart_series.dart';
@@ -35,16 +36,18 @@ class const EChartBarsPaint<T extends Object>({
         until: until,
         value: point.value,
       );
-      final radius = Radius.circular(math.min(3, bar.height));
-      canvas.drawRRect(
-        RRect.fromRectAndCorners(bar, topLeft: radius, topRight: radius),
-        Paint()..color = point.color ?? seriesItem.color,
+      EChartGlaze.paintBarSegment(
+        canvas,
+        bar,
+        point.color ?? seriesItem.color,
+        capsBar: true,
       );
       final isSelected =
           selectedPoint != null &&
           selectedPoint!.seriesId == seriesItem.id &&
           selectedPoint!.pointId == point.id;
       if (!isSelected) continue;
+      final radius = Radius.circular(math.min(4, bar.width / 2));
       canvas.drawRRect(
         RRect.fromRectAndCorners(bar, topLeft: radius, topRight: radius),
         Paint()

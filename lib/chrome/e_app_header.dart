@@ -8,9 +8,9 @@ import '../theme/e_text.dart';
 import 'e_labeled_loading_bar.dart';
 import 'e_tinted_action.dart';
 
-/// Frost-ready screen header: accent mark, title stack, trailing actions.
+/// Screen header: accent mark, title stack, trailing actions.
 ///
-/// Pair with [EScaffoldShell] for frost, or use standalone on [Scaffold.appBar].
+/// Transparent; pair with [EScaffoldShell] so it sits on the screen backdrop.
 /// [Scaffold] allocates status-bar height above [preferredSize]; this header
 /// pads its content down by that inset so titles do not crowd the safe area.
 /// Height follows the measured title stack, including system text scale.

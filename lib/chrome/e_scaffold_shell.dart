@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/e_colors.dart';
 import '../theme/e_layout.dart';
 import 'e_overlaid_tab_bar.dart';
-import 'e_surface.dart';
 import 'e_tab_bar.dart';
 
-/// Standard screen shell: ambient metal backdrop + centered content column.
+/// Standard screen shell: dark backdrop lit by a cool teal glow from the top
+/// and a warm ember glow from the lower right, plus a centered content column.
 ///
 /// Domain screens supply [appBar] / [body] / [bottomBar] without re-stating
 /// gradients or max-width constraints.
@@ -20,30 +20,38 @@ class const EScaffoldShell({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: EColors.background,
-      extendBody: bottomBar != null,
-      appBar: appBar == null ? null : _FrostBehindAppBar(child: appBar!),
-      floatingActionButton: floatingActionButton,
-      bottomNavigationBar: bottomBar,
-      body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: EColors.scaffoldGradient),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const Align(
-              alignment: Alignment.topCenter,
-              child: SizedBox(
-                height: 240,
-                width: double.infinity,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: EColors.ambientGlowGradient,
-                  ),
+    // The backdrop wraps the whole Scaffold, not just its body, so a
+    // transparent app bar sits on the same gradient and glow as the content
+    // below it instead of on a flat, darker band.
+    return DecoratedBox(
+      decoration: const BoxDecoration(gradient: EColors.scaffoldGradient),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: EColors.ambientEmberGlowGradient,
+            ),
+          ),
+          const Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              height: 240,
+              width: double.infinity,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: EColors.ambientGlowGradient,
                 ),
               ),
             ),
-            Align(
+          ),
+          Scaffold(
+            backgroundColor: Colors.transparent,
+            extendBody: bottomBar != null,
+            appBar: appBar,
+            floatingActionButton: floatingActionButton,
+            bottomNavigationBar: bottomBar,
+            body: Align(
               alignment: Alignment.topCenter,
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -58,8 +66,8 @@ class const EScaffoldShell({
                 },
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -79,17 +87,5 @@ class const EScaffoldShell({
         child: body,
       ),
     );
-  }
-}
-
-class const _FrostBehindAppBar({required final PreferredSizeWidget child})
-    extends StatelessWidget
-    implements PreferredSizeWidget {
-  @override
-  Size get preferredSize => child.preferredSize;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(fit: StackFit.expand, children: [const EFrostedFill(), child]);
   }
 }

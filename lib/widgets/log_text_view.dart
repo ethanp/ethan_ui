@@ -1,4 +1,7 @@
+import 'dart:collection';
+
 import 'package:ethan_utils/ethan_utils.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One rendered log line for [LogTextView].
@@ -15,8 +18,12 @@ class const LogLineHighlight({
   required final Color color,
   final FontWeight fontWeight = FontWeight.w600,
 }) {
-  bool matches(String line) {
-    final pattern = this.pattern;
+  bool matches(String line) => pattern.matchesLogLine(line);
+}
+
+extension on Pattern {
+  bool matchesLogLine(String line) {
+    final pattern = this;
     if (pattern is RegExp) return pattern.hasMatch(line);
     return line.contains(pattern);
   }
@@ -42,9 +49,9 @@ class const LogTextView({
   final String emptyMessage = '(no log yet)',
   final List<LogLineHighlight> highlights = const [],
 
-  /// When true, hide lines before the last highlight match until the eye
-  /// toggle reveals them (e.g. pre–hot-restart flutter run output).
-  final bool trimBeforeLastHighlight = false,
+  /// Lines before the last line matching this are hidden until the eye toggle
+  /// reveals them (e.g. pre–hot-restart flutter run output).
+  final Pattern? hideLogBeforeLastMatchOf,
   final EdgeInsetsGeometry padding = const EdgeInsets.all(12),
 
   /// When true and scroll controls are off with no external controller, uses a
@@ -66,13 +73,14 @@ class const LogTextView({
 
 class _LogTextViewState() extends State<LogTextView> {
   final FocusNode _selectionFocusNode = FocusNode(debugLabel: 'LogTextView');
+  final _SelectedLogLines _selectedLogLines = _SelectedLogLines();
   ScrollController? _ownedController;
   bool _hugBottom = true;
   bool _programmaticScrollInProgress = false;
   bool _showPrecedingLog = false;
   List<LogTextLine> _allLines = const [];
   String? _cachedLog;
-  var _lastHighlightIndexValue = -1;
+  var _lastHideBeforeMatchIndex = -1;
 
   ScrollController get _scrollController =>
       widget.controller ?? _ownedController!;
@@ -100,14 +108,16 @@ class _LogTextViewState() extends State<LogTextView> {
       }
       _scrollController.addListener(_updateHugBottomFromScroll);
     }
-    if (!widget.trimBeforeLastHighlight) {
+    if (widget.hideLogBeforeLastMatchOf == null) {
       _showPrecedingLog = false;
     }
     final logUnchanged =
         widget.log == oldWidget.log && widget.lines == oldWidget.lines;
-    final highlightsChanged = widget.highlights != oldWidget.highlights;
     if (logUnchanged) {
-      if (highlightsChanged) _rescanHighlights();
+      if (widget.hideLogBeforeLastMatchOf !=
+          oldWidget.hideLogBeforeLastMatchOf) {
+        _rescanHideBeforeMatches();
+      }
       return;
     }
     _adoptUpdatedLog();
@@ -133,7 +143,8 @@ class _LogTextViewState() extends State<LogTextView> {
         ? _allLines
         : _allLines.sublist(firstVisibleIndex);
     final canRevealPreceding =
-        widget.trimBeforeLastHighlight && _lastHighlightIndexValue > 0;
+        widget.hideLogBeforeLastMatchOf != null &&
+        _lastHideBeforeMatchIndex > 0;
 
     if (visibleLines.isEmpty) {
       if (widget.maxHeight == null) return _emptyState();
@@ -228,14 +239,14 @@ class _LogTextViewState() extends State<LogTextView> {
     if (providedLines != null) {
       _allLines = providedLines;
       _cachedLog = null;
-      _rescanHighlights();
+      _rescanHideBeforeMatches();
       return;
     }
     final logText = widget.log;
     if (logText == null || logText.isEmpty) {
       _allLines = const [];
       _cachedLog = logText ?? '';
-      _lastHighlightIndexValue = -1;
+      _lastHideBeforeMatchIndex = -1;
       return;
     }
     final previousLog = _cachedLog;
@@ -254,26 +265,26 @@ class _LogTextViewState() extends State<LogTextView> {
     if (providedLines != null) {
       _allLines = providedLines;
       _cachedLog = null;
-      _rescanHighlights();
+      _rescanHideBeforeMatches();
       return;
     }
     final logText = widget.log;
     if (logText == null || logText.isEmpty) {
       _allLines = const [];
       _cachedLog = logText ?? '';
-      _lastHighlightIndexValue = -1;
+      _lastHideBeforeMatchIndex = -1;
       return;
     }
     _allLines = logText.split('\n').mapL((line) => LogTextLine(text: line));
     _cachedLog = logText;
-    _rescanHighlights();
+    _rescanHideBeforeMatches();
   }
 
   void _appendLogSuffix(String suffix) {
     if (suffix.isEmpty) return;
     if (_allLines.isEmpty) {
       _allLines = suffix.split('\n').mapL((line) => LogTextLine(text: line));
-      _rescanHighlights();
+      _rescanHideBeforeMatches();
       return;
     }
     final parts = suffix.split('\n');
@@ -289,27 +300,30 @@ class _LogTextViewState() extends State<LogTextView> {
       mutableLines.add(LogTextLine(text: parts[index]));
     }
     _allLines = mutableLines;
-    _scanHighlightsFrom(firstNewIndex);
+    _scanHideBeforeMatchesFrom(firstNewIndex);
   }
 
-  void _rescanHighlights() {
-    _lastHighlightIndexValue = -1;
-    _scanHighlightsFrom(0);
+  void _rescanHideBeforeMatches() {
+    _lastHideBeforeMatchIndex = -1;
+    _scanHideBeforeMatchesFrom(0);
   }
 
-  void _scanHighlightsFrom(int startIndex) {
-    if (widget.highlights.isEmpty) return;
+  void _scanHideBeforeMatchesFrom(int startIndex) {
+    final hideBeforePattern = widget.hideLogBeforeLastMatchOf;
+    if (hideBeforePattern == null) return;
     for (var index = startIndex; index < _allLines.length; index++) {
-      if (_firstHighlightMatchingLine(_allLines[index].text) != null) {
-        _lastHighlightIndexValue = index;
+      if (hideBeforePattern.matchesLogLine(_allLines[index].text)) {
+        _lastHideBeforeMatchIndex = index;
       }
     }
   }
 
   int? _firstVisibleIndexHidingEarlierLog() {
-    if (!widget.trimBeforeLastHighlight || _showPrecedingLog) return null;
-    if (_lastHighlightIndexValue <= 0) return null;
-    return _lastHighlightIndexValue;
+    if (widget.hideLogBeforeLastMatchOf == null || _showPrecedingLog) {
+      return null;
+    }
+    if (_lastHideBeforeMatchIndex <= 0) return null;
+    return _lastHideBeforeMatchIndex;
   }
 
   Widget _emptyState() {
@@ -338,14 +352,22 @@ class _LogTextViewState() extends State<LogTextView> {
         itemBuilder: (context, index) {
           final line = logLines[index];
           final highlight = _firstHighlightMatchingLine(line.text);
-          return Text(
-            line.text,
-            style: widget.textStyle.copyWith(
-              color: highlight?.color ?? line.color ?? widget.textStyle.color,
-              fontWeight:
-                  highlight?.fontWeight ??
-                  line.fontWeight ??
-                  widget.textStyle.fontWeight,
+          return _SelectableLogLine(
+            lineIndex: index,
+            isBlank: line.text.isEmpty,
+            selectedLogLines: _selectedLogLines,
+            child: Text(
+              // An empty Text has nothing to select, so a blank line would
+              // drop out of a copied selection. Its stand-in space copies as
+              // nothing (see _LogLineSelection).
+              line.text.isEmpty ? ' ' : line.text,
+              style: widget.textStyle.copyWith(
+                color: highlight?.color ?? line.color ?? widget.textStyle.color,
+                fontWeight:
+                    highlight?.fontWeight ??
+                    line.fontWeight ??
+                    widget.textStyle.fontWeight,
+              ),
             ),
           );
         },
@@ -411,4 +433,101 @@ class _LogTextViewState() extends State<LogTextView> {
       setState(() => _hugBottom = true);
     }
   }
+}
+
+/// The log lines currently built under one [LogTextView], by line index, so
+/// each line can tell where the selection starts and ends. Lines the
+/// selection touches stay built while scrolled away (selection keep-alive).
+class _SelectedLogLines() {
+  final SplayTreeMap<int, _LogLineSelection> _lineSelectionsByIndex =
+      SplayTreeMap();
+
+  void register(_LogLineSelection lineSelection) =>
+      _lineSelectionsByIndex[lineSelection.lineIndex] = lineSelection;
+
+  void unregister(_LogLineSelection lineSelection) {
+    if (_lineSelectionsByIndex[lineSelection.lineIndex] != lineSelection) {
+      return;
+    }
+    _lineSelectionsByIndex.remove(lineSelection.lineIndex);
+  }
+
+  /// -1 when no line holds selected text.
+  int get lastSelectedLineIndex {
+    for (final lineIndex in _lineSelectionsByIndex.keys.toList().reversed) {
+      if (_lineSelectionsByIndex[lineIndex]!.holdsSelectedText) {
+        return lineIndex;
+      }
+    }
+    return -1;
+  }
+}
+
+/// [SelectionArea] joins the text of separate [Text] widgets with nothing in
+/// between, so a multi-line selection would copy as one run-on line. Each log
+/// line puts its own line break back when the selection continues past it.
+class _LogLineSelection({
+  required var int lineIndex,
+
+  /// Shown as one space so it can be selected; copied as an empty line.
+  required var bool isBlank,
+  required final _SelectedLogLines _selectedLogLines,
+}) extends StaticSelectionContainerDelegate {
+  bool get holdsSelectedText => value.status == SelectionStatus.uncollapsed;
+
+  @override
+  SelectedContent? getSelectedContent() {
+    final SelectedContent? lineContent = super.getSelectedContent();
+    if (lineContent == null) return null;
+    final String lineText = isBlank ? '' : lineContent.plainText;
+    final String lineBreak = _selectedLogLines.lastSelectedLineIndex > lineIndex
+        ? '\n'
+        : '';
+    return SelectedContent(plainText: '$lineText$lineBreak');
+  }
+}
+
+class const _SelectableLogLine({
+  required final int lineIndex,
+  required final bool isBlank,
+  required final _SelectedLogLines selectedLogLines,
+  required final Widget child,
+}) extends StatefulWidget {
+  @override
+  State<_SelectableLogLine> createState() => _SelectableLogLineState();
+}
+
+class _SelectableLogLineState() extends State<_SelectableLogLine> {
+  late final _LogLineSelection _lineSelection = _LogLineSelection(
+    lineIndex: widget.lineIndex,
+    isBlank: widget.isBlank,
+    selectedLogLines: widget.selectedLogLines,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    widget.selectedLogLines.register(_lineSelection);
+  }
+
+  @override
+  void didUpdateWidget(covariant _SelectableLogLine oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _lineSelection.isBlank = widget.isBlank;
+    if (oldWidget.lineIndex == widget.lineIndex) return;
+    oldWidget.selectedLogLines.unregister(_lineSelection);
+    _lineSelection.lineIndex = widget.lineIndex;
+    widget.selectedLogLines.register(_lineSelection);
+  }
+
+  @override
+  void dispose() {
+    widget.selectedLogLines.unregister(_lineSelection);
+    _lineSelection.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      SelectionContainer(delegate: _lineSelection, child: widget.child);
 }

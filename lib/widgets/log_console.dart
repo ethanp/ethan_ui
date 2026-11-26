@@ -25,8 +25,8 @@ class const LogConsole({
   final String emptyMessage = '(no log yet)',
   final List<LogConsoleHighlight> highlights = const [],
 
-  /// See [LogTextView.trimBeforeLastHighlight].
-  final bool trimBeforeLastHighlight = false,
+  /// See [LogTextView.hideLogBeforeLastMatchOf].
+  final Pattern? hideLogBeforeLastMatchOf,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class const LogConsole({
         highlights: highlights.mapL(
           (highlight) => highlight.toLogLineHighlight(),
         ),
-        trimBeforeLastHighlight: trimBeforeLastHighlight,
+        hideLogBeforeLastMatchOf: hideLogBeforeLastMatchOf,
         padding: const EdgeInsets.all(ELayout.spaceMd),
         textStyle: EText.mono,
         controlColor: EColors.textMuted,

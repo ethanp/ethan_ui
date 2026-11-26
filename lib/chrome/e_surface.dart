@@ -5,7 +5,8 @@ import '../theme/e_layout.dart';
 
 /// Semantic surface roles for the machined-console look.
 enum ESurfaceKind() {
-  /// Raised metal panel (agent sections, dialogs).
+  /// Raised glass panel (sections, dialogs, charts): translucent, with a
+  /// reflective sheen along its top edge.
   panel,
 
   /// List / project row.
@@ -18,7 +19,7 @@ enum ESurfaceKind() {
   tinted,
 }
 
-/// Shared brushed-metal surface. Domain UI should use this instead of
+/// Shared surface: glass panels, brushed-metal rows and plates. Domain UI should use this instead of
 /// hand-rolled gradients, borders, and shadows.
 ///
 /// [ESurfaceKind.row] and [ESurfaceKind.tinted] stay flat (border + gradient
@@ -57,10 +58,13 @@ class const ESurface({
     final content = padding == null
         ? child
         : Padding(padding: padding!, child: child);
-    final decoration = _brushedMetalDecoration(radius);
+    final decoration = _surfaceDecoration(radius);
 
     if (onActivated == null) {
-      return DecoratedBox(decoration: decoration, child: content);
+      return DecoratedBox(
+        decoration: decoration,
+        child: _withGlassSheen(radius, content),
+      );
     }
 
     final ShapeBorder roundedShape = RoundedRectangleBorder(
@@ -75,12 +79,27 @@ class const ESurface({
         customBorder: roundedShape,
         splashColor: (accent ?? EColors.accentGlow).withValues(alpha: 0.16),
         highlightColor: (accent ?? EColors.accentGlow).withValues(alpha: 0.07),
-        child: Ink(decoration: decoration, child: content),
+        child: Ink(
+          decoration: decoration,
+          child: _withGlassSheen(radius, content),
+        ),
       ),
     );
   }
 
-  BoxDecoration _brushedMetalDecoration(BorderRadius radius) {
+  Widget _withGlassSheen(BorderRadius radius, Widget content) {
+    if (kind != ESurfaceKind.panel) return content;
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        gradient: EColors.glassSheenGradient,
+        borderRadius: radius,
+      ),
+      child: content,
+    );
+  }
+
+  BoxDecoration _surfaceDecoration(BorderRadius radius) {
     final attentionColor = EColors.warning;
     final borderColor = attention
         ? attentionColor.withValues(alpha: 0.4)
@@ -89,12 +108,13 @@ class const ESurface({
               alpha: 0.38,
             ),
             ESurfaceKind.inset => EColors.border,
+            ESurfaceKind.panel => EColors.glassEdge,
             _ => EColors.border.withValues(alpha: 0.95),
           };
 
     return BoxDecoration(
       gradient: switch (kind) {
-        ESurfaceKind.panel => EColors.metalPanelGradient,
+        ESurfaceKind.panel => EColors.glassPanelGradient,
         ESurfaceKind.row => EColors.metalRowGradient,
         ESurfaceKind.inset => null,
         ESurfaceKind.tinted => EColors.tintedMetalGradient(
