@@ -70,7 +70,6 @@ export 'chrome/e_pin_lock_screen.dart';
 export 'chrome/e_privacy_lock_look.dart';
 export 'chrome/e_pin_lock_and_switcher_shield.dart';
 export 'chrome/e_privacy_screen.dart';
-export 'chrome/e_overlaid_tab_bar.dart';
 export 'chrome/e_popover.dart';
 export 'chrome/e_scaffold_shell.dart';
 export 'chrome/e_section_header.dart';

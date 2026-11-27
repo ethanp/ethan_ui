@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
 import '../theme/e_layout.dart';
-import 'e_overlaid_tab_bar.dart';
-import 'e_tab_bar.dart';
 
 /// Standard screen shell: dark backdrop lit by a cool teal glow from the top
 /// and a warm ember glow from the lower right, plus a centered content column.
@@ -47,6 +45,9 @@ class const EScaffoldShell({
           ),
           Scaffold(
             backgroundColor: Colors.transparent,
+            // The bar is frosted, so content scrolls on beneath it. Scaffold
+            // raises the body's bottom safe-area inset to the bar's height;
+            // scroll views clear it with `EdgeInsets.plusBottomInset`.
             extendBody: bottomBar != null,
             appBar: appBar,
             floatingActionButton: floatingActionButton,
@@ -61,30 +62,13 @@ class const EScaffoldShell({
                       minHeight: constraints.maxHeight,
                       maxHeight: constraints.maxHeight,
                     ),
-                    child: _bodyWithOverlaidTabBar(context),
+                    child: body,
                   );
                 },
               ),
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _bodyWithOverlaidTabBar(BuildContext context) {
-    if (bottomBar == null) return body;
-    final MediaQueryData media = MediaQuery.of(context);
-    final double bottomInset = media.padding.bottom > ETabBar.occupiedHeight
-        ? media.padding.bottom
-        : ETabBar.occupiedHeight;
-    return EOverlaidTabBar(
-      height: ETabBar.occupiedHeight,
-      child: MediaQuery(
-        data: media.copyWith(
-          padding: media.padding.copyWith(bottom: bottomInset),
-        ),
-        child: body,
       ),
     );
   }

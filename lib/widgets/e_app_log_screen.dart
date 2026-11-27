@@ -2,7 +2,7 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../chrome/e_app_header.dart';
-import '../chrome/e_overlaid_tab_bar.dart';
+import '../theme/e_layout.dart';
 import '../theme/e_colors.dart';
 import 'e_app_log_viewer.dart';
 
@@ -18,7 +18,7 @@ class const EAppLogScreen({super.key, final String? eyebrow})
       body: SafeArea(
         bottom: false,
         child: Padding(
-          padding: ETabBarOverlay.paddingOf(context),
+          padding: ELayout.pagePadding.plusBottomInset(context),
           child: const EAppLogViewer(),
         ),
       ),

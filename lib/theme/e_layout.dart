@@ -21,6 +21,8 @@ abstract final class ELayout() {
   static const spaceLg = 16.0;
   static const spaceXl = 24.0;
 
+  static const pagePadding = EdgeInsets.all(spaceLg);
+
   /// Default height for compact desktop toolbar controls.
   static const toolbarControlHeight = 36.0;
 

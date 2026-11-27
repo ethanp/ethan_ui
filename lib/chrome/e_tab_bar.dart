@@ -14,7 +14,6 @@ class const ETabBar({
 }) extends StatelessWidget {
   static const height = 56.0;
   static const bottomPadding = 10.0;
-  static const occupiedHeight = height + bottomPadding;
   static const iconSize = 30.0;
 
   @override
