@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
+import '../theme/e_grain.dart';
 import '../theme/e_layout.dart';
 
 /// Standard screen shell: dark backdrop lit by a cool teal glow from the top
@@ -43,6 +44,7 @@ class const EScaffoldShell({
               ),
             ),
           ),
+          const DecoratedBox(decoration: BoxDecoration(image: EGrain.image)),
           Scaffold(
             backgroundColor: Colors.transparent,
             // The bar is frosted, so content scrolls on beneath it. Scaffold

@@ -27,6 +27,7 @@ export 'chart/e_donut_layout.dart';
 export 'theme/e_chart_axis.dart';
 export 'theme/e_chart_date_scale.dart';
 export 'theme/e_colors.dart';
+export 'theme/e_grain.dart';
 export 'theme/e_heatmap_intensity.dart';
 export 'calendar/e_calendar_charts.dart';
 export 'calendar/e_calendar_instant_quantity.dart';

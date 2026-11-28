@@ -19,7 +19,8 @@ class const EHistoryDateScrubberDay({
 }
 
 /// Right-edge date scrubber for a vertically scrolling history list: drag to
-/// jump to a date, with a date bubble and month/year ticks. [scrollController]
+/// jump to a date, with a date bubble and month/year ticks. Either edge
+/// accepts a scrub, and the thumb moves to the edge last used. [scrollController]
 /// must be the controller of the list in [child], and [days] must follow that
 /// list's order. Renders only [child] when there are fewer than 2 days.
 class const EHistoryDateScrubber({
@@ -35,6 +36,11 @@ class const EHistoryDateScrubber({
   State<EHistoryDateScrubber> createState() => _EHistoryDateScrubberState();
 }
 
+enum _ScrubberEdge() {
+  left,
+  right,
+}
+
 class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
   static const double _hitStripWidth = 16;
   static const double _trackTopInset = 8;
@@ -45,6 +51,7 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
   bool _isDragging = false;
   double _fraction = 0;
   int _lastHapticMonthKey = -1;
+  _ScrubberEdge _edge = _ScrubberEdge.left;
 
   late List<double> _dayStartFractions = _computeDayStartFractions();
 
@@ -131,9 +138,10 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
     setState(() => _fraction = fraction);
   }
 
-  void _startScrub(double localDy, double trackHeight) {
+  void _startScrub(_ScrubberEdge edge, double localDy, double trackHeight) {
     _hideTimer?.cancel();
     setState(() {
+      _edge = edge;
       _isDragging = true;
       _isActive = true;
     });
@@ -171,7 +179,7 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
     );
   }
 
-  /// The desktop platform scrollbar would sit on the same right edge as the
+  /// The desktop platform scrollbar would sit on the same edge as the
   /// scrubber's thumb, so the scrubber replaces it while it is shown.
   Widget _childWithoutPlatformScrollbar() {
     return ScrollConfiguration(
@@ -186,27 +194,41 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Positioned(
-          right: 0,
-          top: 0,
-          bottom: 0,
-          width: _hitStripWidth,
-          child: GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onVerticalDragStart: (details) =>
-                _startScrub(details.localPosition.dy, trackHeight),
-            onVerticalDragUpdate: (details) =>
-                _scrubTo(details.localPosition.dy, trackHeight),
-            onVerticalDragEnd: (_) => _endScrub(),
-            onVerticalDragCancel: _endScrub,
-            onTapDown: (details) =>
-                _startScrub(details.localPosition.dy, trackHeight),
-            onTapUp: (_) => _endScrub(),
-            child: _railWithThumb(trackHeight, thumbCenterY),
-          ),
-        ),
+        _edgeHitStrip(_ScrubberEdge.left, trackHeight, thumbCenterY),
+        _edgeHitStrip(_ScrubberEdge.right, trackHeight, thumbCenterY),
         _dateBubble(day, thumbCenterY),
       ],
+    );
+  }
+
+  /// Both edges accept a scrub so the scrubber works for either hand; the
+  /// thumb, ticks, and bubble appear on the edge last used.
+  Widget _edgeHitStrip(
+    _ScrubberEdge edge,
+    double trackHeight,
+    double thumbCenterY,
+  ) {
+    return Positioned(
+      left: edge == _ScrubberEdge.left ? 0 : null,
+      right: edge == _ScrubberEdge.right ? 0 : null,
+      top: 0,
+      bottom: 0,
+      width: _hitStripWidth,
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onVerticalDragStart: (details) =>
+            _startScrub(edge, details.localPosition.dy, trackHeight),
+        onVerticalDragUpdate: (details) =>
+            _scrubTo(details.localPosition.dy, trackHeight),
+        onVerticalDragEnd: (_) => _endScrub(),
+        onVerticalDragCancel: _endScrub,
+        onTapDown: (details) =>
+            _startScrub(edge, details.localPosition.dy, trackHeight),
+        onTapUp: (_) => _endScrub(),
+        child: edge == _edge
+            ? _railWithThumb(trackHeight, thumbCenterY)
+            : const SizedBox.expand(),
+      ),
     );
   }
 
@@ -224,6 +246,7 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
                 trackTopInset: _trackTopInset,
                 trackHeight: trackHeight,
                 tickColor: EColors.textMuted,
+                edge: _edge,
               ),
             ),
           ),
@@ -237,7 +260,8 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
     final double height = _isDragging ? 44 : 32;
     final double width = _isDragging ? 6 : 4;
     return Positioned(
-      right: 3,
+      left: _edge == _ScrubberEdge.left ? 3 : null,
+      right: _edge == _ScrubberEdge.right ? 3 : null,
       top: centerY - height / 2,
       child: AnimatedOpacity(
         duration: const Duration(milliseconds: 220),
@@ -264,8 +288,10 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
   }
 
   Widget _dateBubble(EHistoryDateScrubberDay day, double thumbCenterY) {
+    final bool onLeft = _edge == _ScrubberEdge.left;
     return Positioned(
-      right: 20,
+      left: onLeft ? 20 : null,
+      right: onLeft ? null : 20,
       top: thumbCenterY,
       child: FractionalTranslation(
         translation: const Offset(0, -0.5),
@@ -273,7 +299,7 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
           child: AnimatedScale(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutBack,
-            alignment: Alignment.centerRight,
+            alignment: onLeft ? Alignment.centerLeft : Alignment.centerRight,
             scale: _isDragging ? 1 : 0.6,
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 150),
@@ -293,7 +319,7 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
                     BoxShadow(color: Color(0x66000000), blurRadius: 18),
                   ],
                 ),
-                child: _bubbleText(day),
+                child: _bubbleText(day, onLeft),
               ),
             ),
           ),
@@ -302,7 +328,7 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
     );
   }
 
-  Widget _bubbleText(EHistoryDateScrubberDay day) {
+  Widget _bubbleText(EHistoryDateScrubberDay day, bool onLeft) {
     final DateTime? date = day.date;
     if (day.label != null || date == null) {
       return Text(
@@ -312,7 +338,9 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
     }
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: onLeft
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.end,
       children: [
         Text(
           DateFormat('MMM d').format(date),
@@ -336,6 +364,7 @@ class _MonthTicksPainter({
   required final double trackTopInset,
   required final double trackHeight,
   required final Color tickColor,
+  required final _ScrubberEdge edge,
 }) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -356,9 +385,10 @@ class _MonthTicksPainter({
           trackTopInset + dayStartFractions[index] * trackHeight;
       final bool isYearChange = date.year != previousDate.year;
       final double tickLength = isYearChange ? 9 : 4;
+      final bool onLeft = edge == _ScrubberEdge.left;
       canvas.drawLine(
-        Offset(size.width - 1, tickY),
-        Offset(size.width - 1 - tickLength, tickY),
+        Offset(onLeft ? 1 : size.width - 1, tickY),
+        Offset(onLeft ? 1 + tickLength : size.width - 1 - tickLength, tickY),
         isYearChange ? yearPaint : monthPaint,
       );
     }
@@ -368,5 +398,6 @@ class _MonthTicksPainter({
   bool shouldRepaint(_MonthTicksPainter oldDelegate) =>
       oldDelegate.days != days ||
       oldDelegate.trackHeight != trackHeight ||
+      oldDelegate.edge != edge ||
       oldDelegate.dayStartFractions != dayStartFractions;
 }
