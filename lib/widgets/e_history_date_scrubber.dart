@@ -6,7 +6,13 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const EHistoryDateScrubberDay({
-  required final DateTime date,
+  /// Drives month ticks and haptics. Null when the row has no date for the
+  /// current sort (for example a never-viewed item); no tick is drawn there.
+  required final DateTime? date,
+
+  /// Bubble text. When null the bubble shows [date] as `MMM d` / `yyyy · EEE`
+  /// instead. Viant passes the same short caption its tiles show ("3d ago").
+  final String? label,
   required final int itemCount,
 }) {
   double get approximateExtentWeight => 0.6 + itemCount;
@@ -20,6 +26,10 @@ class const EHistoryDateScrubber({
   required final List<EHistoryDateScrubberDay> days,
   required final ScrollController scrollController,
   required final Widget child,
+
+  /// Space left clear below the track, for a bottom bar the list scrolls
+  /// under. Defaults to the safe-area inset plus a tab bar's height.
+  final double? trackBottomInset,
 }) extends StatefulWidget {
   @override
   State<EHistoryDateScrubber> createState() => _EHistoryDateScrubberState();
@@ -109,8 +119,8 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
       0.0,
       1.0,
     );
-    final DateTime date = widget.days[_dayIndexAt(fraction)].date;
-    final int monthKey = date.year * 12 + date.month;
+    final DateTime? date = widget.days[_dayIndexAt(fraction)].date;
+    final int monthKey = date == null ? -2 : date.year * 12 + date.month;
     if (monthKey != _lastHapticMonthKey) {
       _lastHapticMonthKey = monthKey;
       HapticFeedback.selectionClick();
@@ -141,10 +151,11 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
   @override
   Widget build(BuildContext context) {
     if (widget.days.length < 2) return widget.child;
-    final double bottomInset = MediaQuery.paddingOf(context).bottom + 72;
+    final double bottomInset =
+        widget.trackBottomInset ?? MediaQuery.paddingOf(context).bottom + 72;
     return Stack(
       children: [
-        widget.child,
+        _childWithoutPlatformScrollbar(),
         Positioned.fill(
           top: 0,
           bottom: bottomInset,
@@ -160,8 +171,17 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
     );
   }
 
+  /// The desktop platform scrollbar would sit on the same right edge as the
+  /// scrubber's thumb, so the scrubber replaces it while it is shown.
+  Widget _childWithoutPlatformScrollbar() {
+    return ScrollConfiguration(
+      behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+      child: widget.child,
+    );
+  }
+
   Widget _scrubberOverlay(double trackHeight) {
-    final DateTime date = widget.days[_dayIndexAt(_fraction)].date;
+    final EHistoryDateScrubberDay day = widget.days[_dayIndexAt(_fraction)];
     final double thumbCenterY = _trackTopInset + _fraction * trackHeight;
     return Stack(
       clipBehavior: Clip.none,
@@ -185,7 +205,7 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
             child: _railWithThumb(trackHeight, thumbCenterY),
           ),
         ),
-        _dateBubble(date, thumbCenterY),
+        _dateBubble(day, thumbCenterY),
       ],
     );
   }
@@ -243,7 +263,7 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
     );
   }
 
-  Widget _dateBubble(DateTime date, double thumbCenterY) {
+  Widget _dateBubble(EHistoryDateScrubberDay day, double thumbCenterY) {
     return Positioned(
       right: 20,
       top: thumbCenterY,
@@ -273,7 +293,7 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
                     BoxShadow(color: Color(0x66000000), blurRadius: 18),
                   ],
                 ),
-                child: _bubbleText(date),
+                child: _bubbleText(day),
               ),
             ),
           ),
@@ -282,7 +302,14 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
     );
   }
 
-  Widget _bubbleText(DateTime date) {
+  Widget _bubbleText(EHistoryDateScrubberDay day) {
+    final DateTime? date = day.date;
+    if (day.label != null || date == null) {
+      return Text(
+        day.label ?? '',
+        style: EText.body.medium.copyWith(fontWeight: FontWeight.w700),
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -319,8 +346,9 @@ class _MonthTicksPainter({
       ..color = tickColor.withValues(alpha: 0.8)
       ..strokeWidth = 1.5;
     for (var index = 1; index < days.length; index++) {
-      final DateTime date = days[index].date;
-      final DateTime previousDate = days[index - 1].date;
+      final DateTime? date = days[index].date;
+      final DateTime? previousDate = days[index - 1].date;
+      if (date == null || previousDate == null) continue;
       if (date.month == previousDate.month && date.year == previousDate.year) {
         continue;
       }
