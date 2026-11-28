@@ -19,6 +19,7 @@ abstract final class EText() {
   ];
 
   static const _ibmPlexMonoFamily = 'IBMPlexMono';
+  static const _frauncesFamily = 'Fraunces';
 
   static double _size(double phoneSize) => ELayout.typeSize(phoneSize);
 
@@ -26,11 +27,54 @@ abstract final class EText() {
   static const body = _EBodyScale();
   static const label = _ELabelScale();
 
-  static TextStyle get title => headline._base.copyWith(
-    fontSize: _size(17),
-    height: 1.25,
-    letterSpacing: -0.2,
+  /// Titles of screens, panels, cards and sections, in Fraunces: a soft
+  /// serif with high stroke contrast, bundled with ethan_ui. Its optical
+  /// size follows [fontSize] (Flutter does not set that axis on its own),
+  /// so small titles get sturdier strokes and large ones finer detail.
+  static TextStyle serifTitle(
+    double fontSize, {
+    FontWeight weight = FontWeight.w500,
+  }) => TextStyle(
+    inherit: false,
+    decoration: TextDecoration.none,
+    fontFamily: _frauncesFamily,
+    package: 'ethan_ui',
+    fontSize: fontSize,
+    fontWeight: weight,
+    fontVariations: [
+      FontVariation.weight(weight.value.toDouble()),
+      FontVariation.opticalSize(fontSize),
+    ],
+    color: EColors.textPrimary,
+    height: 1.2,
+    letterSpacing: 0,
+    textBaseline: TextBaseline.alphabetic,
   );
+
+  /// The title hierarchy every app shares, all in Fraunces. Pick the tier
+  /// by what the text titles, never a raw size:
+  ///
+  /// - [title]: a screen (app bar, screen header)
+  /// - [sectionTitle]: a panel, a section of a screen ("Monthly totals"), a
+  ///   bottom sheet or a dialog
+  /// - [cardTitle]: one card or tile within a section
+  /// - [eyebrow]: the kind-of-screen line above a screen title
+  ///
+  /// Titles are sentence case. Numbers and values never use these, even
+  /// big ones: they stay in the sans ([headline] scale).
+  static TextStyle get title => serifTitle(_size(19));
+
+  static TextStyle get sectionTitle => serifTitle(_size(17));
+
+  static TextStyle get cardTitle => serifTitle(_size(15));
+
+  /// The small spaced line above a screen title naming the kind of screen
+  /// ("LINE AGE"), in the same serif; its color comes from the screen's
+  /// accent.
+  static TextStyle get eyebrow => serifTitle(
+    _size(12),
+    weight: FontWeight.w600,
+  ).copyWith(letterSpacing: 1.4);
 
   static TextStyle get projectName => headline.small;
 

@@ -20,14 +20,7 @@ class const ESettingsSection({
       children: [
         Padding(
           padding: const EdgeInsets.only(left: ELayout.spaceSm),
-          child: Text(
-            title.toUpperCase(),
-            style: EText.caption.copyWith(
-              color: EColors.textMuted,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.6,
-            ),
-          ),
+          child: Text(title, style: EText.sectionTitle),
         ),
         ...children,
       ],

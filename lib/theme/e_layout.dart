@@ -57,3 +57,14 @@ abstract final class ELayout() {
   static BorderRadius borderRadius(double radius) =>
       BorderRadius.circular(radius);
 }
+
+extension EdgeInsetsBottomInset on EdgeInsets {
+  /// This padding plus the bottom safe-area inset, so the last content
+  /// scrolls clear of whatever covers the bottom of the screen: the home
+  /// indicator, or the frosted tab bar `EScaffoldShell` draws over the body
+  /// (its `Scaffold(extendBody: true)` raises the inset to the bar's height).
+  ///
+  /// Zero extra under a `SafeArea` that already consumed the bottom inset.
+  EdgeInsets plusBottomInset(BuildContext context) =>
+      copyWith(bottom: bottom + MediaQuery.paddingOf(context).bottom);
+}

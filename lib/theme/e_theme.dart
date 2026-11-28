@@ -124,7 +124,7 @@ abstract final class ETheme() {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: EColors.surface,
-        titleTextStyle: EText.section,
+        titleTextStyle: EText.sectionTitle,
         contentTextStyle: EText.body.medium,
         shape: const RoundedRectangleBorder(
           borderRadius: ELayout.borderRadiusLg,
@@ -213,6 +213,18 @@ abstract final class ETheme() {
       fileName: 'MaterialIcons-Regular.otf',
       families: const ['MaterialIcons'],
     );
+    await _loadBundledTitleFont();
+  }
+
+  /// Titles ([EText.serifTitle]) use Fraunces from ethan_ui's own assets,
+  /// which widget tests do not register on their own: without this, every
+  /// title renders as placeholder blocks in screenshots.
+  static Future<void> _loadBundledTitleFont() async {
+    final loader = FontLoader('packages/ethan_ui/Fraunces')
+      ..addFont(
+        rootBundle.load('packages/ethan_ui/fonts/Fraunces-Variable.ttf'),
+      );
+    await loader.load();
   }
 
   static Future<void> _loadFamilyFromFile(

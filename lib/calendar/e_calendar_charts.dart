@@ -134,7 +134,7 @@ class _ECalendarChartsState() extends State<ECalendarCharts> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(_rollingLoadTitle, style: EText.section),
+        Text(_rollingLoadTitle, style: EText.cardTitle),
         const SizedBox(height: ELayout.spaceSm),
         _rollingLoadChart(visible, trendScale, trendPoints, yGutterWidth),
         const SizedBox(height: ELayout.spaceLg),

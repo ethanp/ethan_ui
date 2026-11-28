@@ -20,3 +20,11 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+
+flutter:
+  fonts:
+    # Fraunces (SIL OFL, fonts/Fraunces-OFL.txt): titles. One variable file;
+    # EText picks weight and optical size with font variations.
+    - family: Fraunces
+      fonts:
+        - asset: fonts/Fraunces-Variable.ttf

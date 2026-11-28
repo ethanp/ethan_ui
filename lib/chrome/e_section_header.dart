@@ -19,7 +19,7 @@ class const ESectionHeader({
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: EText.headline.small),
+                Text(title, style: EText.sectionTitle),
                 if (subtitle != null) ...[
                   const SizedBox(height: ELayout.spaceXs),
                   Text(subtitle!, style: EText.body.small),

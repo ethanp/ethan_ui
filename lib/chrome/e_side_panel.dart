@@ -47,7 +47,7 @@ class const ESidePanel({
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(title.toUpperCase(), style: EText.label.small),
+          Text(title, style: EText.sectionTitle),
           if (onDismiss != null)
             IconButton(
               icon: const Icon(Icons.chevron_left, size: 18),

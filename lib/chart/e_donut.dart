@@ -1,28 +1,34 @@
-import 'dart:math' as math;
-
+import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
 import '../theme/e_text.dart';
 import 'e_chart_glaze.dart';
+import 'e_donut_layout.dart';
 
-/// One share of a whole. [label] (may span lines) is drawn on the slice.
+/// One share of a whole. [label] (may span lines) is drawn on or beside the
+/// slice, in [labelColor] when given (a host can tint it to say whether the
+/// share is where it should be).
 class const EDonutSlice({
   required final double value,
   required final Color color,
   final String? label,
+  final Color? labelColor,
 });
 
 /// Share-of-whole ring, glazed ([EChartGlaze]).
 ///
-/// A slice [EDonutSlice.label] sits centered on its slice when it fits in
-/// the ring, in text that contrasts with the slice color. A label too big
-/// for its slice sits just outside the ring at the slice's middle angle;
-/// the ring then shrinks enough to keep those labels inside the box.
+/// Labels never overlap: one sits on its slice when it fits there,
+/// otherwise just outside by its slice with a leader line, at least
+/// [minLabelGap] from its neighbors ([EDonutLayout]). Each label is on a
+/// soft dark halo, so it stays legible where it overhangs the ring. [minHoleRadius] keeps
+/// the middle clear for content the host stacks there, such as a total.
 class const EDonut({
   required final List<EDonutSlice> slices,
   final double thickness = 22,
   final double gapRadians = 0.04,
+  final double minLabelGap = 10,
+  final double minHoleRadius = 0,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -31,6 +37,8 @@ class const EDonut({
         slices: slices,
         thickness: thickness,
         gapRadians: gapRadians,
+        minLabelGap: minLabelGap,
+        minHoleRadius: minHoleRadius,
       ),
       child: const SizedBox.expand(),
     );
@@ -41,164 +49,116 @@ class _EDonutPainter({
   required final List<EDonutSlice> slices,
   required final double thickness,
   required final double gapRadians,
+  required final double minLabelGap,
+  required final double minHoleRadius,
 }) extends CustomPainter {
-  static const _outsideLabelGap = 6.0;
+  /// Room around the text that the halo fades through; counted in the
+  /// label's size so the 10px gaps hold between halos, not just text.
+  static const _haloPadding = EdgeInsets.symmetric(horizontal: 6, vertical: 3);
+  static const _haloColor = Color(0x73101318);
+  static const _haloBlurSigma = 7.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final total = slices.fold<double>(0, (sum, slice) => sum + slice.value);
-    if (total <= 0) return;
-    final center = Offset(size.width / 2, size.height / 2);
-    final labelPainters = slices.map(_labelPainter).toList();
-    final fullOuterRadius = math.min(size.width, size.height) / 2;
-    final outsideLabelHeight = _tallestLabelOutside(
-      labelPainters,
-      total,
-      fullOuterRadius,
+    final List<TextPainter?> labelPainters = slices.mapL(
+      (slice) => slice.label == null
+          ? null
+          : _laidOutLabel(
+              slice.label!,
+              slice.labelColor ?? EColors.textPrimary,
+            ),
     );
-    final outerRadius = outsideLabelHeight == 0
-        ? fullOuterRadius
-        : fullOuterRadius - outsideLabelHeight - _outsideLabelGap;
-    final midRadius = outerRadius - thickness / 2;
+    final layout = EDonutLayout(
+      size: size,
+      values: slices.mapL((slice) => slice.value),
+      labelSizes: labelPainters.mapL(
+        (labelPainter) => labelPainter == null
+            ? null
+            : _haloPadding.inflateSize(labelPainter.size),
+      ),
+      thickness: thickness,
+      gapRadians: gapRadians,
+      minLabelGap: minLabelGap,
+      minHoleRadius: minHoleRadius,
+    );
+    if (layout.total <= 0) return;
 
-    var startAngle = -math.pi / 2;
     for (var sliceIndex = 0; sliceIndex < slices.length; sliceIndex++) {
-      final slice = slices[sliceIndex];
-      final sweep = (slice.value / total) * math.pi * 2;
       EChartGlaze.paintArc(
         canvas,
-        center: center,
-        midRadius: midRadius,
-        thickness: thickness,
-        startAngle: startAngle + gapRadians / 2,
-        sweep: sweep - gapRadians,
-        color: slice.color,
+        center: layout.center,
+        midRadius: layout.midRadius,
+        thickness: layout.ringThickness,
+        startAngle: layout.startAngles[sliceIndex] + gapRadians / 2,
+        sweep: layout.sweeps[sliceIndex] - gapRadians,
+        color: slices[sliceIndex].color,
       );
-      final labelPainter = labelPainters[sliceIndex];
-      if (labelPainter != null && slice.value > 0) {
-        _paintLabel(
-          canvas,
-          center: center,
-          outerRadius: outerRadius,
-          midAngle: startAngle + sweep / 2,
-          sweep: sweep,
-          slice: slice,
-          labelPainter: labelPainter,
-        );
-      }
-      startAngle += sweep;
     }
-  }
-
-  void _paintLabel(
-    Canvas canvas, {
-    required Offset center,
-    required double outerRadius,
-    required double midAngle,
-    required double sweep,
-    required EDonutSlice slice,
-    required TextPainter labelPainter,
-  }) {
-    final direction = Offset(math.cos(midAngle), math.sin(midAngle));
-    final midRadius = outerRadius - thickness / 2;
-    if (_fitsInSlice(
-      labelPainter,
-      midAngle: midAngle,
-      sweep: sweep,
-      midRadius: midRadius,
-    )) {
-      labelPainter.text = _labelSpan(
-        slice.label!,
-        _contrastingText(slice.color),
-      );
-      labelPainter.layout();
-      final labelCenter = center + direction * midRadius;
-      labelPainter.paint(
-        canvas,
-        labelCenter - Offset(labelPainter.width / 2, labelPainter.height / 2),
-      );
-      return;
-    }
-    final anchor = center + direction * (outerRadius + _outsideLabelGap);
-    // Grow the label away from the ring: leftward on the left half,
-    // upward on the top half, centered where the ring is vertical.
-    final labelLeft = anchor.dx - labelPainter.width * (1 - direction.dx) / 2;
-    final labelTop = anchor.dy - labelPainter.height * (1 - direction.dy) / 2;
-    labelPainter.paint(canvas, Offset(labelLeft, labelTop));
-  }
-
-  /// A label fits when its box, turned to the slice's middle angle, spans
-  /// no more than the ring's thickness radially and no more than the arc
-  /// (minus the gaps) around it.
-  bool _fitsInSlice(
-    TextPainter labelPainter, {
-    required double midAngle,
-    required double sweep,
-    required double midRadius,
-  }) {
-    final radialCos = math.cos(midAngle).abs();
-    final radialSin = math.sin(midAngle).abs();
-    final radialExtent =
-        labelPainter.width * radialCos + labelPainter.height * radialSin;
-    final aroundExtent =
-        labelPainter.width * radialSin + labelPainter.height * radialCos;
-    return radialExtent <= thickness * 0.92 &&
-        aroundExtent <= (sweep - gapRadians) * midRadius * 0.9;
-  }
-
-  double _tallestLabelOutside(
-    List<TextPainter?> labelPainters,
-    double total,
-    double fullOuterRadius,
-  ) {
-    var tallest = 0.0;
-    var startAngle = -math.pi / 2;
     for (var sliceIndex = 0; sliceIndex < slices.length; sliceIndex++) {
-      final labelPainter = labelPainters[sliceIndex];
-      final sweep = (slices[sliceIndex].value / total) * math.pi * 2;
-      final midAngle = startAngle + sweep / 2;
-      startAngle += sweep;
-      if (labelPainter == null || slices[sliceIndex].value <= 0) continue;
-      if (_fitsInSlice(
-        labelPainter,
-        midAngle: midAngle,
-        sweep: sweep,
-        midRadius: fullOuterRadius - thickness / 2,
-      )) {
-        continue;
-      }
-      tallest = math.max(tallest, labelPainter.height);
+      final EDonutLabelPlacement? placement =
+          layout.labelPlacements[sliceIndex];
+      if (placement == null) continue;
+      _paintLabelOnHalo(
+        canvas,
+        slices[sliceIndex],
+        placement,
+        labelPainters[sliceIndex]!,
+      );
     }
-    return tallest;
   }
 
-  TextPainter? _labelPainter(EDonutSlice slice) {
-    if (slice.label == null) return null;
-    return TextPainter(
-      text: _labelSpan(slice.label!, EColors.textPrimary),
-      textAlign: TextAlign.center,
-      textDirection: TextDirection.ltr,
-    )..layout();
+  void _paintLabelOnHalo(
+    Canvas canvas,
+    EDonutSlice slice,
+    EDonutLabelPlacement placement,
+    TextPainter labelPainter,
+  ) {
+    if (!placement.isInsideRing) {
+      canvas.drawLine(
+        placement.leaderFromSlice!,
+        placement.leaderToLabel!,
+        Paint()
+          ..color = slice.color.withValues(alpha: 0.8)
+          ..strokeWidth = 1.2
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    // A blurred dark wash, no edge: enough to lift the text off a busy ring
+    // without drawing a box around it.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        placement.rect.deflate(2),
+        const Radius.circular(10),
+      ),
+      Paint()
+        ..color = _haloColor
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, _haloBlurSigma),
+    );
+    labelPainter.paint(
+      canvas,
+      placement.rect.topLeft + Offset(_haloPadding.left, _haloPadding.top),
+    );
   }
 
-  TextSpan _labelSpan(String label, Color textColor) => TextSpan(
-    text: label,
-    style: EText.body.small.copyWith(
-      color: textColor,
-      fontWeight: FontWeight.w600,
-      height: 1.15,
+  TextPainter _laidOutLabel(String label, Color textColor) => TextPainter(
+    text: TextSpan(
+      text: label,
+      style: EText.body.small.copyWith(
+        color: textColor,
+        fontWeight: FontWeight.w600,
+        height: 1.15,
+      ),
     ),
-  );
-
-  Color _contrastingText(Color sliceColor) =>
-      ThemeData.estimateBrightnessForColor(sliceColor) == Brightness.light
-      ? Colors.black
-      : Colors.white;
+    textAlign: TextAlign.center,
+    textDirection: TextDirection.ltr,
+  )..layout();
 
   @override
   bool shouldRepaint(covariant _EDonutPainter oldDelegate) {
     return !identical(slices, oldDelegate.slices) ||
         thickness != oldDelegate.thickness ||
-        gapRadians != oldDelegate.gapRadians;
+        gapRadians != oldDelegate.gapRadians ||
+        minLabelGap != oldDelegate.minLabelGap ||
+        minHoleRadius != oldDelegate.minHoleRadius;
   }
 }

@@ -4,7 +4,8 @@ import '../chrome/e_surface.dart';
 import '../theme/e_layout.dart';
 import '../theme/e_text.dart';
 
-/// Titled metal panel used by agent / settings sections.
+/// Titled glass panel: a serif title ([EText.sectionTitle]), optional
+/// subtitle and trailing widget, then [child].
 class const EPanel({
   super.key,
   required final String title,
@@ -26,7 +27,7 @@ class const EPanel({
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title.toUpperCase(), style: EText.label.small),
+                    Text(title, style: EText.sectionTitle),
                     if (subtitle != null) ...[
                       const SizedBox(height: ELayout.spaceXs),
                       Text(subtitle!, style: EText.section),

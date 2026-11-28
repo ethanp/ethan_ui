@@ -15,7 +15,7 @@ class const ECardHeader({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final Widget titleText = Text(title, style: EText.section);
+    final Widget titleText = Text(title, style: EText.cardTitle);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,

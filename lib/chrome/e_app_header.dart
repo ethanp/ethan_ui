@@ -83,18 +83,12 @@ class const EAppHeader({
     return painter.height.ceilToDouble();
   }
 
-  TextStyle get _eyebrowStyle => EText.label.small.copyWith(
-    color: _accent,
-    letterSpacing: 1.4,
-    fontSize: ELayout.typeSize(11),
-  );
+  TextStyle get _eyebrowStyle => EText.eyebrow.copyWith(color: _accent);
 
-  TextStyle _titleStyleFor(double fontSize) => EText.section.copyWith(
-    fontSize: fontSize,
-    letterSpacing: -0.6,
-    height: 1.05,
-    fontWeight: FontWeight.w600,
-  );
+  TextStyle _titleStyleFor(double fontSize) => EText.serifTitle(
+    fontSize,
+    weight: FontWeight.w600,
+  ).copyWith(height: 1.05);
 
   /// Lines [preferredSize] reserves for the title. Layout never exceeds it,
   /// because the laid-out title column can be narrower than the reserved one
