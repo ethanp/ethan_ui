@@ -75,9 +75,12 @@ abstract final class ETrailingSevenDaySmoothedTotals() {
 
   /// Two centered 7-sample moving-average passes. Rolling load runs this on
   /// trailing 7-day totals; the day chart runs it on an hourly mean.
-  static List<double> smooth(List<double> values) {
+  static List<double> smooth(
+    List<double> values, {
+    int passes = smoothingPasses,
+  }) {
     var smoothed = values;
-    for (var pass = 0; pass < smoothingPasses; pass++) {
+    for (var pass = 0; pass < passes; pass++) {
       smoothed = _centeredMovingAverage(smoothed);
     }
     return smoothed;

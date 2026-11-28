@@ -64,8 +64,10 @@ class _ECalendarChartsState() extends State<ECalendarCharts> {
       through: through,
     );
     _minimapSamples = _smoothed.mapL(
-      (day) =>
-          EChartAllTimeRangeSample(date: day.date, value: day.smoothedTotal),
+      (day) => EChartAllTimeRangeSample(
+        date: day.date,
+        value: day.smoothedTotal / ETrailingSevenDaySmoothedTotals.windowDays,
+      ),
     );
     if (_filledDays.isEmpty) return;
     final next = resetWindow
@@ -110,8 +112,8 @@ class _ECalendarChartsState() extends State<ECalendarCharts> {
 
   String get _rollingLoadTitle {
     final measure = widget.measureTitle;
-    if (measure.isEmpty) return 'Rolling load';
-    return '${measure[0].toUpperCase()}${measure.substring(1)} rolling load';
+    if (measure.isEmpty) return 'Daily average, 7-day rolling';
+    return '${measure[0].toUpperCase()}${measure.substring(1)} per day, 7-day rolling';
   }
 
   @override
@@ -227,7 +229,9 @@ class _ECalendarChartsState() extends State<ECalendarCharts> {
       for (var index = first; index <= last; index++)
         EChartPoint<DateTime>(
           date: _smoothed[index].date,
-          value: _smoothed[index].smoothedTotal,
+          value:
+              _smoothed[index].smoothedTotal /
+              ETrailingSevenDaySmoothedTotals.windowDays,
           id: _smoothed[index].date,
         ),
     ];

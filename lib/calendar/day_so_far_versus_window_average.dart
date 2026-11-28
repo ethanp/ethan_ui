@@ -78,7 +78,15 @@ class const DaySoFarVersusWindowAverage({
   static List<EMinuteOfDayQuantity> _smoothedAverageCurve(
     List<double> hourlyMeans,
   ) {
-    final smoothed = ETrailingSevenDaySmoothedTotals.smooth(hourlyMeans);
+    final smoothed = ETrailingSevenDaySmoothedTotals.smooth(
+      hourlyMeans,
+      passes: 1,
+    );
+    // Smoothing a cumulative curve lifts midnight above 0 and drops 24:00
+    // below the true mean daily total (the window shrinks at each edge), so
+    // the endpoints stay exact.
+    smoothed[0] = hourlyMeans.first;
+    smoothed[24] = hourlyMeans.last;
     return [
       for (var hour = 0; hour <= 24; hour++)
         EMinuteOfDayQuantity(minuteOfDay: hour * 60, quantity: smoothed[hour]),
@@ -127,7 +135,9 @@ class DaySoFarVersusWindowCurves._({
   required final Map<DateTime, List<double>> hourlyByDay,
   required final List<EMinuteOfDayQuantity> todaySteps,
   required final int nowMinute,
+  required final DateTime today,
 }) {
+  final DateTime _today = today;
   final Map<DateTime, List<double>> _hourlyByDay = hourlyByDay;
   final List<EMinuteOfDayQuantity> _todaySteps = todaySteps;
   final int _nowMinute = nowMinute;
@@ -157,9 +167,12 @@ class DaySoFarVersusWindowCurves._({
       },
       todaySteps: _cumulativeSteps(dosesByDay[today]),
       nowMinute: nowMinute,
+      today: today,
     );
   }
 
+  /// Averages the complete days in the window; today is still in progress, so
+  /// it is excluded from both the sums and [DaySoFarVersusWindowAverage.averagedDayCount].
   DaySoFarVersusWindowAverage inWindow({
     required DateTime windowStart,
     required DateTime windowEnd,
@@ -170,6 +183,7 @@ class DaySoFarVersusWindowCurves._({
     var dayCount = 0;
     if (!first.isAfter(last)) {
       for (var day = first; !day.isAfter(last); day = day.shiftedByDays(1)) {
+        if (day == _today) continue;
         dayCount++;
         final hourly = _hourlyByDay[day];
         if (hourly == null) continue;

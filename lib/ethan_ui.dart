@@ -87,6 +87,7 @@ export 'widgets/app_log_viewer.dart';
 export 'widgets/e_app_log_screen.dart';
 export 'widgets/e_app_log_viewer.dart';
 export 'widgets/e_error_banner.dart';
+export 'widgets/e_history_date_scrubber.dart';
 export 'widgets/e_copyable_rows_selection_area.dart';
 export 'widgets/e_selectable_lines.dart';
 export 'widgets/e_load_error_view.dart';
