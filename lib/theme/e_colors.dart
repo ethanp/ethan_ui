@@ -100,17 +100,21 @@ abstract final class EColors() {
 
   static final Map<Color, LinearGradient> _tintedMetalGradients = {};
 
+  /// Metal plate leaning toward [accent]. The lighter the accent, the less of
+  /// it is mixed in, so [textPrimary] stays readable on the plate even for the
+  /// near-white macOS accent.
   static LinearGradient tintedMetalGradient(Color accent) {
-    return _tintedMetalGradients.putIfAbsent(
-      accent,
-      () => LinearGradient(
+    return _tintedMetalGradients.putIfAbsent(accent, () {
+      final double accentStrength = (0.45 - 0.3 * accent.computeLuminance())
+          .clamp(0.12, 0.45);
+      return LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color.lerp(accent, surfaceRaised, 0.55)!,
-          Color.lerp(accent, backgroundLift, 0.78)!,
+          Color.lerp(surfaceRaised, accent, accentStrength)!,
+          Color.lerp(backgroundLift, accent, accentStrength * 0.22 / 0.45)!,
         ],
-      ),
-    );
+      );
+    });
   }
 }

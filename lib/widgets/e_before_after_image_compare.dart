@@ -1,0 +1,286 @@
+import 'dart:typed_data';
+
+import 'package:ethan_utils/ethan_utils.dart';
+import 'package:flutter/gestures.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/e_colors.dart';
+import '../theme/e_layout.dart';
+import '../theme/e_text.dart';
+
+enum EBeforeAfterCompareMode({required final IconData icon}) {
+  fade(icon: Icons.opacity),
+  divider(icon: Icons.vertical_split);
+
+  String get label => nameAsCapitalizedWords;
+
+  EBeforeAfterCompareMode get next => values[(index + 1) % values.length];
+}
+
+/// Compares two PNG/JPEG images either by fading [afterBytes] in over
+/// [beforeBytes] or by dragging a divider that has [beforeBytes] on its left
+/// and [afterBytes] on its right.
+///
+/// Each mode remembers its own slider value while the widget lives. Fade
+/// amount 0 shows only the before image; divider position 0 shows only the
+/// after image. The mode toggle shows only when [onModeChanged] is set.
+/// Callbacks ending in `Changed` fire continuously while dragging; `ChangeEnd`
+/// callbacks fire once on release.
+class const EBeforeAfterImageCompare({
+  required final Uint8List beforeBytes,
+  required final Uint8List afterBytes,
+  final EBeforeAfterCompareMode mode = EBeforeAfterCompareMode.fade,
+  final double initialFadeAmount = 0.0,
+  final double initialDividerPosition = 0.5,
+  final ValueChanged<EBeforeAfterCompareMode>? onModeChanged,
+  final ValueChanged<double>? onFadeChanged,
+  final ValueChanged<double>? onFadeChangeEnd,
+  final ValueChanged<double>? onDividerChanged,
+  final ValueChanged<double>? onDividerChangeEnd,
+  final Matrix4? afterImageTransform,
+  final Widget Function(Widget imageStack)? imageStageBuilder,
+  final Widget? stageOverlay,
+  final List<Widget> controlsBeforeSlider = const [],
+  final List<Widget> controlsAfterSlider = const [],
+  final double bottomPadding = 0,
+}) extends StatefulWidget {
+  @override
+  State<EBeforeAfterImageCompare> createState() =>
+      _EBeforeAfterImageCompareState();
+}
+
+class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
+  late double _fadeAmount;
+  late double _dividerPosition;
+  late EBeforeAfterCompareMode _mode;
+
+  @override
+  void initState() {
+    super.initState();
+    _fadeAmount = widget.initialFadeAmount;
+    _dividerPosition = widget.initialDividerPosition;
+    _mode = widget.mode;
+  }
+
+  @override
+  void didUpdateWidget(EBeforeAfterImageCompare oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.mode != widget.mode && _mode == oldWidget.mode) {
+      _mode = widget.mode;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(child: _stage()),
+        Padding(
+          padding: EdgeInsets.only(bottom: widget.bottomPadding),
+          child: _controls(),
+        ),
+      ],
+    );
+  }
+
+  Widget _stage() {
+    final imageStack = _mode == EBeforeAfterCompareMode.fade
+        ? _fadedImages()
+        : _dividedImages();
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.imageStageBuilder?.call(imageStack) ??
+            Center(child: FittedBox(child: imageStack)),
+        ?widget.stageOverlay,
+      ],
+    );
+  }
+
+  Widget _afterImage() {
+    final afterImage = Image.memory(
+      widget.afterBytes,
+      filterQuality: FilterQuality.high,
+    );
+    final afterImageTransform = widget.afterImageTransform;
+    if (afterImageTransform == null) return afterImage;
+    return Transform(
+      transform: afterImageTransform,
+      alignment: Alignment.topLeft,
+      child: afterImage,
+    );
+  }
+
+  Widget _fadedImages() {
+    return Stack(
+      children: [
+        Image.memory(widget.beforeBytes, filterQuality: FilterQuality.high),
+        Opacity(opacity: _fadeAmount, child: _afterImage()),
+      ],
+    );
+  }
+
+  Widget _dividedImages() {
+    return Stack(
+      children: [
+        _afterImage(),
+        ClipRect(
+          clipper: _ClipLeftOfDivider(_dividerPosition),
+          child: Image.memory(
+            widget.beforeBytes,
+            filterQuality: FilterQuality.high,
+          ),
+        ),
+        _dividerDragStrip(),
+      ],
+    );
+  }
+
+  Widget _dividerDragStrip() {
+    return Positioned.fill(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stackWidth = constraints.maxWidth;
+          if (!stackWidth.isFinite || stackWidth <= 0) {
+            return const SizedBox.shrink();
+          }
+          const handleHitFraction = 0.08;
+          final handleWidth = stackWidth * handleHitFraction;
+          final dividerX = stackWidth * _dividerPosition;
+          return Stack(
+            children: [
+              Positioned(
+                left: dividerX - handleWidth / 2,
+                top: 0,
+                bottom: 0,
+                width: handleWidth,
+                child: RawGestureDetector(
+                  key: const ValueKey<String>('before-after-divider-handle'),
+                  behavior: HitTestBehavior.opaque,
+                  gestures: {
+                    _DividerDragRecognizer:
+                        GestureRecognizerFactoryWithHandlers<
+                          _DividerDragRecognizer
+                        >(() => _DividerDragRecognizer(), (recognizer) {
+                          recognizer.onUpdate = (details) {
+                            _setDividerPosition(
+                              (_dividerPosition +
+                                      details.delta.dx / stackWidth)
+                                  .clamp(0.0, 1.0),
+                            );
+                          };
+                          recognizer.onEnd = (_) {
+                            widget.onDividerChangeEnd?.call(_dividerPosition);
+                          };
+                        }),
+                  },
+                  child: Center(
+                    child: Container(
+                      width: 2,
+                      color: EColors.accentGlow,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _controls() {
+    final sliderValue = _mode == EBeforeAfterCompareMode.fade
+        ? _fadeAmount
+        : _dividerPosition;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ELayout.spaceMd,
+        vertical: ELayout.spaceXs,
+      ),
+      child: Row(
+        children: [
+          _modeControl(),
+          ...widget.controlsBeforeSlider,
+          Expanded(
+            child: Slider(
+              value: sliderValue,
+              activeColor: EColors.accent,
+              onChanged: _setSliderValue,
+              onChangeEnd: _finishSliderChange,
+            ),
+          ),
+          SizedBox(
+            width: 40,
+            child: Text(
+              '${(sliderValue * 100).round()}%',
+              style: EText.caption,
+              textAlign: TextAlign.right,
+            ),
+          ),
+          ...widget.controlsAfterSlider,
+        ],
+      ),
+    );
+  }
+
+  Widget _modeControl() {
+    if (widget.onModeChanged == null) {
+      return const Icon(Icons.compare, size: 20, color: EColors.textMuted);
+    }
+    return IconButton(
+      tooltip: _mode.next.label,
+      onPressed: _switchMode,
+      icon: Icon(_mode.next.icon, color: EColors.textTertiary),
+    );
+  }
+
+  void _switchMode() {
+    final onModeChanged = widget.onModeChanged;
+    if (onModeChanged == null) return;
+    final nextMode = _mode.next;
+    setState(() => _mode = nextMode);
+    onModeChanged(nextMode);
+  }
+
+  void _setSliderValue(double value) {
+    if (_mode == EBeforeAfterCompareMode.fade) {
+      setState(() => _fadeAmount = value);
+      widget.onFadeChanged?.call(value);
+      return;
+    }
+    _setDividerPosition(value);
+  }
+
+  void _setDividerPosition(double position) {
+    setState(() => _dividerPosition = position);
+    widget.onDividerChanged?.call(position);
+  }
+
+  void _finishSliderChange(double value) {
+    if (_mode == EBeforeAfterCompareMode.fade) {
+      widget.onFadeChangeEnd?.call(value);
+      return;
+    }
+    widget.onDividerChangeEnd?.call(value);
+  }
+}
+
+class _ClipLeftOfDivider(final double dividerPosition)
+    extends CustomClipper<Rect> {
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTWH(0, 0, size.width * dividerPosition, size.height);
+
+  @override
+  bool shouldReclip(_ClipLeftOfDivider oldClipper) =>
+      oldClipper.dividerPosition != dividerPosition;
+}
+
+class _DividerDragRecognizer() extends HorizontalDragGestureRecognizer {
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    resolve(GestureDisposition.accepted);
+  }
+}

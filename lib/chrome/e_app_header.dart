@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
+import '../theme/e_dithered_gradient.dart';
 import '../theme/e_layout.dart';
 import '../theme/e_text.dart';
 import 'e_labeled_loading_bar.dart';
@@ -279,18 +280,6 @@ class const _HeaderAccentMark({required final Color accent})
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(2),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              accent,
-              Color.lerp(
-                accent,
-                EColors.surface,
-                0.55,
-              )!.withValues(alpha: 0.35),
-            ],
-          ),
           boxShadow: [
             BoxShadow(
               color: accent.withValues(alpha: 0.28),
@@ -298,6 +287,23 @@ class const _HeaderAccentMark({required final Color accent})
               spreadRadius: 0,
             ),
           ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: EDitheredGradient(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                accent,
+                Color.lerp(
+                  accent,
+                  EColors.surface,
+                  0.55,
+                )!.withValues(alpha: 0.35),
+              ],
+            ),
+          ),
         ),
       ),
     );

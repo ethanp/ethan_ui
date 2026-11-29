@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
+import '../theme/e_dithered_gradient.dart';
 import '../theme/e_layout.dart';
 import '../theme/e_text.dart';
 
@@ -42,23 +43,38 @@ class const EEmptyState({
   }
 }
 
+/// Rounded badge behind an empty/loading state's icon: a faint accent wash,
+/// dithered because a 5-10% alpha gradient bands badly on the dark backdrop.
+class const _AccentWashBadge({required final Widget child})
+    extends StatelessWidget {
+  static final LinearGradient _accentWash = LinearGradient(
+    colors: [
+      EColors.accent.withValues(alpha: 0.1),
+      EColors.accent.withValues(alpha: 0.05),
+    ],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: ELayout.borderRadiusXl,
+      child: Stack(
+        children: [
+          Positioned.fill(child: EDitheredGradient(gradient: _accentWash)),
+          Padding(padding: const EdgeInsets.all(ELayout.spaceXl), child: child),
+        ],
+      ),
+    );
+  }
+}
+
 class const _EmptyStateIcon({required final IconData icon})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ELayout.spaceXl),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            EColors.accent.withValues(alpha: 0.1),
-            EColors.accent.withValues(alpha: 0.05),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: ELayout.borderRadiusXl,
-      ),
+    return _AccentWashBadge(
       child: Icon(icon, size: 48, color: EColors.accent),
     );
   }
@@ -72,21 +88,7 @@ class const ELoadingState({super.key, final String? message})
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(ELayout.spaceXl),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  EColors.accent.withValues(alpha: 0.1),
-                  EColors.accent.withValues(alpha: 0.05),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: ELayout.borderRadiusXl,
-            ),
-            child: const CircularProgressIndicator(),
-          ),
+          const _AccentWashBadge(child: CircularProgressIndicator()),
           if (message != null) ...[
             ELayout.vSpace.lg,
             Text(

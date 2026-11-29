@@ -23,8 +23,6 @@ dev_dependencies:
   flutter_lints: ^5.0.0
 
 flutter:
-  assets:
-    - assets/grain/noise_tile.png
   fonts:
     # Fraunces (SIL OFL, fonts/Fraunces-OFL.txt): titles. One variable file;
     # EText picks weight and optical size with font variations.

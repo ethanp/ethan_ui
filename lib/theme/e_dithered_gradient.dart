@@ -13,8 +13,8 @@ import 'package:material_ui/material_ui.dart';
 /// stripes on a dark screen backdrop). This widget renders the gradient once
 /// per size into a pixel image, rounding each channel up or down at random in
 /// proportion to its fractional part. Steps become noise of at most one level.
-/// A fixed noise tile (`EGrain`) cannot do this: it is not tied to the
-/// gradient's own values and shifts a surface's average color.
+/// A fixed noise tile cannot do this: it is not tied to the gradient's own
+/// values and shifts a surface's average color.
 ///
 /// Fills its parent. The image is made off the main isolate at device-pixel
 /// resolution. The first frame shows nothing until it is ready, so put a flat

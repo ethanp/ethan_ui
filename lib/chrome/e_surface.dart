@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
+import '../theme/e_dithered_gradient.dart';
 import '../theme/e_layout.dart';
 
 /// Semantic surface roles for the machined-console look.
@@ -59,12 +60,10 @@ class const ESurface({
         ? child
         : Padding(padding: padding!, child: child);
     final decoration = _surfaceDecoration(radius);
+    final Widget layeredContent = _withDitheredGradients(radius, content);
 
     if (onActivated == null) {
-      return DecoratedBox(
-        decoration: decoration,
-        child: _withGlassSheen(radius, content),
-      );
+      return DecoratedBox(decoration: decoration, child: layeredContent);
     }
 
     final ShapeBorder roundedShape = RoundedRectangleBorder(
@@ -79,24 +78,65 @@ class const ESurface({
         customBorder: roundedShape,
         splashColor: (accent ?? EColors.accentGlow).withValues(alpha: 0.16),
         highlightColor: (accent ?? EColors.accentGlow).withValues(alpha: 0.07),
-        child: Ink(
-          decoration: decoration,
-          child: _withGlassSheen(radius, content),
-        ),
+        child: Ink(decoration: decoration, child: layeredContent),
       ),
     );
   }
 
-  Widget _withGlassSheen(BorderRadius radius, Widget content) {
-    if (kind != ESurfaceKind.panel) return content;
-    return DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        gradient: EColors.glassSheenGradient,
-        borderRadius: radius,
-      ),
-      child: content,
+  Gradient? get _fillGradient => switch (kind) {
+    ESurfaceKind.panel => EColors.glassPanelGradient,
+    ESurfaceKind.row => EColors.metalRowGradient,
+    ESurfaceKind.inset => null,
+    ESurfaceKind.tinted => EColors.tintedMetalGradient(
+      accent ?? EColors.accent,
+    ),
+  };
+
+  /// Flutter's own `BoxDecoration.gradient` bands on dark, slow gradients, so
+  /// the fill (and a panel's top sheen) are painted by [EDitheredGradient]
+  /// inside the border instead. The decoration keeps a flat color beneath
+  /// for the frame before the dithered image is ready (none for translucent
+  /// glass, which must show the backdrop).
+  Widget _withDitheredGradients(BorderRadius radius, Widget content) {
+    final Gradient? fillGradient = _fillGradient;
+    if (fillGradient == null) return content;
+    final BorderRadius insideBorderRadius =
+        radius - BorderRadius.circular(borderWidth);
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Padding(
+            padding: const EdgeInsets.all(borderWidth),
+            child: ClipRRect(
+              borderRadius: insideBorderRadius,
+              child: EDitheredGradient(gradient: fillGradient),
+            ),
+          ),
+        ),
+        content,
+        if (kind == ESurfaceKind.panel)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Padding(
+                padding: const EdgeInsets.all(borderWidth),
+                child: ClipRRect(
+                  borderRadius: insideBorderRadius,
+                  child: const EDitheredGradient(
+                    gradient: EColors.glassSheenGradient,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
+  }
+
+  Color? get _flatColorUntilDitheredGradientReady {
+    if (kind == ESurfaceKind.inset) return EColors.surfaceInset;
+    if (kind == ESurfaceKind.panel) return null;
+    final List<Color> colors = _fillGradient!.colors;
+    return Color.lerp(colors.first, colors.last, 0.5);
   }
 
   BoxDecoration _surfaceDecoration(BorderRadius radius) {
@@ -113,15 +153,7 @@ class const ESurface({
           };
 
     return BoxDecoration(
-      gradient: switch (kind) {
-        ESurfaceKind.panel => EColors.glassPanelGradient,
-        ESurfaceKind.row => EColors.metalRowGradient,
-        ESurfaceKind.inset => null,
-        ESurfaceKind.tinted => EColors.tintedMetalGradient(
-          accent ?? EColors.accent,
-        ),
-      },
-      color: kind == ESurfaceKind.inset ? EColors.surfaceInset : null,
+      color: _flatColorUntilDitheredGradientReady,
       borderRadius: radius,
       border: Border.all(color: borderColor, width: borderWidth),
       // Soft shadows only on panels — row/tinted stay flat for list density.
