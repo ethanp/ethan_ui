@@ -32,4 +32,25 @@ void main() {
     expect(report, isNot(contains('Consider applying')));
     expect(report, isNot(contains('BoxConstraints')));
   });
+
+  test('plain exception report names the nearest app frames', () {
+    final report = FlutterErrorReport(
+      FlutterErrorDetails(
+        exception: "type 'Null' is not a subtype of type 'double'",
+        stack: StackTrace.fromString(
+          '#0      _cast (dart:core)\n'
+          '#1      SpendPaceCard.build (package:spend_trends/ui/spend_pace_card.dart:88:14)\n'
+          '#2      StatelessElement.build (package:flutter/src/widgets/framework.dart:5000:12)\n'
+          '#3      Other.call (package:ethan_ui/widgets/other.dart:9:3)\n',
+        ),
+      ),
+    ).text;
+
+    expect(
+      report,
+      'type \'Null\' is not a subtype of type \'double\'\n'
+      '  at: SpendPaceCard.build (package:spend_trends/ui/spend_pace_card.dart:88:14)\n'
+      '  at: Other.call (package:ethan_ui/widgets/other.dart:9:3)',
+    );
+  });
 }

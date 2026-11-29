@@ -33,7 +33,12 @@ class FlutterErrorReport(final FlutterErrorDetails details) {
 
   String get text {
     final Object exception = details.exception;
-    if (exception is! FlutterError) return details.exceptionAsString();
+    if (exception is! FlutterError) {
+      return [
+        details.exceptionAsString(),
+        ..._nearestAppStackFrames,
+      ].join('\n');
+    }
     final List<DiagnosticsNode> diagnostics = [
       ...exception.diagnostics,
       ...debugTransformDebugCreator(
@@ -47,7 +52,10 @@ class FlutterErrorReport(final FlutterErrorDetails details) {
         _renderObjectProperty(diagnostics, 'constraints')?.value
             as BoxConstraints?;
     if (overflow == null || constraints == null) {
-      return _descriptionsWithoutAdvice(diagnostics).join('\n').trimRight();
+      return [
+        _descriptionsWithoutAdvice(diagnostics).join('\n').trimRight(),
+        ..._nearestAppStackFrames,
+      ].join('\n');
     }
     return [
       'RenderFlex overflowed ${overflow[1]} px at the ${overflow[2]}',
@@ -134,6 +142,26 @@ class FlutterErrorReport(final FlutterErrorDetails details) {
         .where((text) => !text.startsWith('◢'))
         .toList();
   }
+
+  /// `  at: SpendPaceCard.build (package:spend_trends/ui/x.dart:88:14)` for the
+  /// first few stack frames in app or shared-package code, skipping the
+  /// Flutter SDK and Dart core frames that sit between the throw and the app.
+  List<String> get _nearestAppStackFrames {
+    final StackTrace? stack = details.stack;
+    if (stack == null) return const [];
+    return _appStackFramePattern
+        .allMatches(stack.toString())
+        .take(_nearestAppFrameCount)
+        .map((frame) => '  at: ${frame[1]} (${frame[2]})')
+        .toList();
+  }
+
+  static const _nearestAppFrameCount = 3;
+
+  static final _appStackFramePattern = RegExp(
+    r'^#\d+\s+(\S+)\s+\((package:(?!flutter/|flutter_test/)[^)]+)\)',
+    multiLine: true,
+  );
 
   String _pixels(double pixels) =>
       pixels.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
