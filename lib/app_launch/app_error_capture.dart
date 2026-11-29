@@ -10,6 +10,7 @@ import '../theme/e_text.dart';
 import '../theme/e_theme.dart';
 import '../widgets/error_snack_bar.dart';
 import 'error_bus.dart';
+import 'flutter_error_report.dart';
 
 const _logger = ELogger('AppErrorCapture');
 
@@ -83,14 +84,14 @@ class const AppErrorCapture({
         appLogBuffer.record(
           component: 'FlutterError',
           level: AppLogLevel.error,
-          message: details.exceptionAsString(),
+          message: FlutterErrorReport(details).text,
           error: details.exception,
           stackTrace: details.stack,
         );
         _showUnlessQuiet(
           'Flutter framework error',
           details.exception,
-          details.exceptionAsString(),
+          FlutterErrorReport(details).text,
         );
       }
       defaultFlutterErrorHandler?.call(details);
@@ -147,7 +148,7 @@ class const _StartupFailureApp({
                   message: '$appName failed to start: $error',
                   emailSubject: '$appName startup failure',
                 ),
-                const SizedBox(height: ELayout.spaceMd),
+                ELayout.vSpace.md,
                 SelectableText('$stackTrace', style: EText.mono),
               ],
             ),

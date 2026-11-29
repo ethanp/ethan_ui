@@ -175,20 +175,20 @@ class const EAppHeader({
                 children: [
                   if (leading != null) ...[
                     leading!,
-                    const SizedBox(width: ELayout.spaceSm),
+                    ELayout.hSpace.sm,
                   ] else if (showBack) ...[
                     IconButton(
                       tooltip: 'Back',
                       onPressed: () => Navigator.maybePop(context),
                       icon: const Icon(Icons.arrow_back_rounded),
                     ),
-                    const SizedBox(width: ELayout.spaceXs),
+                    ELayout.hSpace.xs,
                   ],
                   _HeaderAccentMark(accent: _accent),
-                  const SizedBox(width: ELayout.spaceMd),
+                  ELayout.hSpace.md,
                   Expanded(child: _titleStack()),
                   for (final action in actions) ...[
-                    const SizedBox(width: ELayout.spaceSm),
+                    ELayout.hSpace.sm,
                     action,
                   ],
                 ],

@@ -21,21 +21,21 @@ class const EEmptyState({
           children: [
             if (icon != null) ...[
               _EmptyStateIcon(icon: icon!),
-              const SizedBox(height: ELayout.spaceXl),
+              ELayout.vSpace.xl,
             ],
             Text(
               title,
               style: EText.headline.medium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: ELayout.spaceLg),
+            ELayout.vSpace.lg,
             Text(
               message,
               style: EText.body.medium,
               textAlign: TextAlign.center,
             ),
             if (action != null) ...[
-              const SizedBox(height: ELayout.spaceXl),
+              ELayout.vSpace.xl,
               action!,
             ],
           ],
@@ -91,7 +91,7 @@ class const ELoadingState({super.key, final String? message})
             child: const CircularProgressIndicator(),
           ),
           if (message != null) ...[
-            const SizedBox(height: ELayout.spaceLg),
+            ELayout.vSpace.lg,
             Text(
               message!,
               style: EText.body.medium,

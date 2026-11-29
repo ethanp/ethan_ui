@@ -80,7 +80,7 @@ class _EContributionCalendarState<TId>()
           ),
         ),
         if (selected != null && widget.selectedDayBuilder != null) ...[
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           widget.selectedDayBuilder!(context, selected),
         ],
       ],

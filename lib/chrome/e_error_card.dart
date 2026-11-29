@@ -22,10 +22,10 @@ class const EErrorCard({
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(title, style: EText.section.copyWith(color: EColors.danger)),
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           body,
           if (actions.isNotEmpty) ...[
-            const SizedBox(height: ELayout.spaceSm),
+            ELayout.vSpace.sm,
             _actions(),
           ],
         ],
@@ -38,7 +38,7 @@ class const EErrorCard({
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         for (var index = 0; index < actions.length; index++) ...[
-          if (index > 0) const SizedBox(width: ELayout.spaceXs),
+          if (index > 0) ELayout.hSpace.xs,
           actions[index],
         ],
       ],

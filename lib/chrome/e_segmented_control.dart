@@ -100,7 +100,7 @@ class const _SegmentButton({
                 size: 18,
                 color: selected ? EColors.accentGlow : EColors.textMuted,
               ),
-              const SizedBox(width: ELayout.spaceSm),
+              ELayout.hSpace.sm,
               if (expand) Flexible(child: label) else label,
             ],
           ),

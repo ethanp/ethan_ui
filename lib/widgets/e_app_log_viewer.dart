@@ -123,7 +123,7 @@ class _EAppLogViewerState() extends State<EAppLogViewer> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          SizedBox(width: ELayout.spaceSm),
+          ELayout.hSpace.sm,
           Expanded(child: _filterField()),
           if (widget.showClearButton) _clearButton(),
         ],

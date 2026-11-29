@@ -137,7 +137,7 @@ class ETintedAction extends StatelessWidget {
         Row(
           children: [
             Icon(icon, size: 18, color: accent),
-            const SizedBox(width: ELayout.spaceSm),
+            ELayout.hSpace.sm,
             Expanded(
               child: Text(
                 title,
@@ -147,13 +147,13 @@ class ETintedAction extends StatelessWidget {
               ),
             ),
             if (trailing != null) ...[
-              const SizedBox(width: ELayout.spaceSm),
+              ELayout.hSpace.sm,
               trailing!,
             ],
           ],
         ),
         if (showSubtitle || showChip) ...[
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           Row(
             children: [
               if (showSubtitle)
@@ -170,7 +170,7 @@ class ETintedAction extends StatelessWidget {
               else
                 const Spacer(),
               if (showChip) ...[
-                if (showSubtitle) const SizedBox(width: ELayout.spaceSm),
+                if (showSubtitle) ELayout.hSpace.sm,
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -200,7 +200,7 @@ class ETintedAction extends StatelessWidget {
           maxLines: 1,
         ),
         if (showSubtitle) ...[
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(
             subtitle!,
             style: _compactSubtitleStyle.copyWith(
@@ -233,10 +233,10 @@ class ETintedAction extends StatelessWidget {
           mainAxisSize: bounded ? MainAxisSize.max : MainAxisSize.min,
           children: [
             Icon(icon, size: 16, color: accent),
-            const SizedBox(width: ELayout.spaceSm),
+            ELayout.hSpace.sm,
             if (bounded) Expanded(child: labelColumn) else labelColumn,
             if (trailing != null) ...[
-              const SizedBox(width: ELayout.spaceXs),
+              ELayout.hSpace.xs,
               trailing!,
             ],
           ],

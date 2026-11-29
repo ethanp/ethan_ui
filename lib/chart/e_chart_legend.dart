@@ -185,10 +185,10 @@ class const EChartLegend({required final List<EChartLegendEntry> entries})
       mainAxisSize: expandLabel ? MainAxisSize.max : MainAxisSize.min,
       children: [
         entry.swatch,
-        const SizedBox(width: ELayout.spaceXs),
+        ELayout.hSpace.xs,
         if (expandLabel) Expanded(child: name) else name,
         if (includeValue && entry.value != null) ...[
-          const SizedBox(width: ELayout.spaceSm),
+          ELayout.hSpace.sm,
           Text(entry.value!, style: _valueStyle(entry)),
         ],
       ],

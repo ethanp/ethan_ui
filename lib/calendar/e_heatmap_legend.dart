@@ -14,7 +14,7 @@ class const EHeatmapLegend({required final EHeatmapScale scale})
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(scale.legendTitle, style: EText.caption),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         Row(
           children: EHeatmapIntensity.values.mapL(
             (level) => EHeatmapLegendSwatch(

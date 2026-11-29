@@ -21,7 +21,7 @@ class const ESectionHeader({
               children: [
                 Text(title, style: EText.sectionTitle),
                 if (subtitle != null) ...[
-                  const SizedBox(height: ELayout.spaceXs),
+                  ELayout.vSpace.xs,
                   Text(subtitle!, style: EText.body.small),
                 ],
               ],

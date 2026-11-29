@@ -110,7 +110,7 @@ class _EMonthStackCalendarState<TId>() extends State<EMonthStackCalendar<TId>> {
         else
           grid,
         if (_multiSelect.isSelecting) ...[
-          const SizedBox(height: ELayout.spaceMd),
+          ELayout.vSpace.md,
           _multiSelectActionBar(),
         ],
       ],

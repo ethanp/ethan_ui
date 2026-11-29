@@ -58,9 +58,9 @@ class const ErrorSnackBar({
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _header(),
-            const SizedBox(height: ELayout.spaceSm),
+            ELayout.vSpace.sm,
             _messageBody(),
-            const SizedBox(height: ELayout.spaceMd),
+            ELayout.vSpace.md,
             _actions(),
           ],
         ),
@@ -87,7 +87,7 @@ class const ErrorSnackBar({
     return Row(
       children: [
         const Icon(Icons.warning, color: EColors.danger, size: 18),
-        const SizedBox(width: ELayout.spaceSm),
+        ELayout.hSpace.sm,
         Text('Error', style: EText.section.danger),
         const Spacer(),
         if (onDismiss != null)

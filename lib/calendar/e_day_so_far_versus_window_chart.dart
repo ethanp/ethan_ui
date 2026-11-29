@@ -101,7 +101,7 @@ class _EDaySoFarVersusWindowChartState()
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _headlines(pace),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         _plot(pace),
       ],
     );
@@ -117,7 +117,7 @@ class _EDaySoFarVersusWindowChartState()
           boundLabel: false,
           label: _DayPace.today.label,
         ),
-        const SizedBox(width: ELayout.spaceXl),
+        ELayout.hSpace.xl,
         Expanded(
           child: _headline(
             _DayPace.windowAverage,
@@ -129,7 +129,7 @@ class _EDaySoFarVersusWindowChartState()
           ),
         ),
         if (!_isAtNow) ...[
-          const SizedBox(width: ELayout.spaceSm),
+          ELayout.hSpace.sm,
           _clearToNow(),
         ],
       ],

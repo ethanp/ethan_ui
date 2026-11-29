@@ -11,6 +11,9 @@ class const EFilterChip({
   required final bool selected,
   required final VoidCallback onActivated,
   final IconData? icon,
+
+  /// The label's size and family; defaults to [EText.caption].
+  final TextStyle? textStyle,
   final bool compact = false,
 }) extends StatelessWidget {
   @override
@@ -40,7 +43,7 @@ class const EFilterChip({
             ],
             Text(
               label,
-              style: EText.caption.copyWith(
+              style: (textStyle ?? EText.caption).copyWith(
                 fontWeight: FontWeight.w600,
                 color: color,
                 height: 1.2,

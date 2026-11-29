@@ -136,9 +136,9 @@ class _ECalendarChartsState() extends State<ECalendarCharts> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(_rollingLoadTitle, style: EText.cardTitle),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         _rollingLoadChart(visible, trendScale, trendPoints, yGutterWidth),
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         _rangeScrubber(visible),
         EDaySoFarVersusWindowChart(
           instants: widget.instantQuantities,

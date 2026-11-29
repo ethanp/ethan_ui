@@ -15,6 +15,9 @@ abstract final class ELayout() {
   static const borderRadiusXl = BorderRadius.all(Radius.circular(radiusXl));
   static const borderRadiusPill = BorderRadius.all(Radius.circular(radiusPill));
 
+  static const vSpace = EVerticalGaps();
+  static const hSpace = EHorizontalGaps();
+
   static const spaceXs = 4.0;
   static const spaceSm = 8.0;
   static const spaceMd = 12.0;
@@ -67,4 +70,25 @@ extension EdgeInsetsBottomInset on EdgeInsets {
   /// Zero extra under a `SafeArea` that already consumed the bottom inset.
   EdgeInsets plusBottomInset(BuildContext context) =>
       copyWith(bottom: bottom + MediaQuery.paddingOf(context).bottom);
+}
+
+/// Fixed vertical gaps on the [ELayout] spacing scale, read as
+/// `ELayout.vSpace.lg` (`SizedBox(height: ELayout.spaceLg)`). Const, so usable
+/// in const children.
+class const EVerticalGaps() {
+  final xs = const SizedBox(height: ELayout.spaceXs);
+  final sm = const SizedBox(height: ELayout.spaceSm);
+  final md = const SizedBox(height: ELayout.spaceMd);
+  final lg = const SizedBox(height: ELayout.spaceLg);
+  final xl = const SizedBox(height: ELayout.spaceXl);
+}
+
+/// Fixed horizontal gaps on the [ELayout] spacing scale, read as
+/// `ELayout.hSpace.md` (`SizedBox(width: ELayout.spaceMd)`).
+class const EHorizontalGaps() {
+  final xs = const SizedBox(width: ELayout.spaceXs);
+  final sm = const SizedBox(width: ELayout.spaceSm);
+  final md = const SizedBox(width: ELayout.spaceMd);
+  final lg = const SizedBox(width: ELayout.spaceLg);
+  final xl = const SizedBox(width: ELayout.spaceXl);
 }

@@ -200,20 +200,42 @@ abstract final class ETheme() {
     await _loadFamilyFromFile(
       fontsDir,
       fileName: 'Roboto-Regular.ttf',
-      families: const [
-        'IBMPlexMono',
-        'CupertinoSystemText',
-        'Roboto',
-        '.AppleSystemUIFont',
-        '.SF Pro Text',
-      ],
+      families: const ['IBMPlexMono', 'Roboto'],
     );
+    await _loadAppleSystemSans(fontsDir);
     await _loadFamilyFromFile(
       fontsDir,
       fileName: 'MaterialIcons-Regular.otf',
       families: const ['MaterialIcons'],
     );
     await _loadBundledTitleFont();
+  }
+
+  /// The body font names the app's text uses on Apple platforms. The app
+  /// draws them in San Francisco, which is wider than Roboto, so a test
+  /// that lays text out in Roboto fits what the app then clips. Where the
+  /// system's San Francisco file exists (any Mac), use it; elsewhere fall
+  /// back to Roboto.
+  static Future<void> _loadAppleSystemSans(String materialFontsDir) async {
+    const families = [
+      'CupertinoSystemText',
+      '.AppleSystemUIFont',
+      '.SF Pro Text',
+    ];
+    const systemFontsDir = '/System/Library/Fonts';
+    if (File('$systemFontsDir/SFNS.ttf').existsSync()) {
+      await _loadFamilyFromFile(
+        systemFontsDir,
+        fileName: 'SFNS.ttf',
+        families: families,
+      );
+      return;
+    }
+    await _loadFamilyFromFile(
+      materialFontsDir,
+      fileName: 'Roboto-Regular.ttf',
+      families: families,
+    );
   }
 
   /// Titles ([EText.serifTitle]) use Fraunces from ethan_ui's own assets,
