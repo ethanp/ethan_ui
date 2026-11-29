@@ -1,7 +1,7 @@
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/e_colors.dart';
+import 'e_pull_to_refresh.dart';
 import 'e_history_date_scrubber.dart';
 
 /// A newest-first (or any date-ordered) list of history rows with the
@@ -45,12 +45,7 @@ class _EDatedHistoryListState<T>() extends State<EDatedHistoryList<T>> {
       child: _list(),
     );
     if (onRefresh == null) return scrubbedList;
-    return RefreshIndicator(
-      color: EColors.accentGlow,
-      backgroundColor: EColors.surface,
-      onRefresh: onRefresh,
-      child: scrubbedList,
-    );
+    return EPullToRefresh(onRefresh: onRefresh, child: scrubbedList);
   }
 
   Widget _list() {

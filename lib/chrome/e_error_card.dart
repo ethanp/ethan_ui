@@ -24,10 +24,7 @@ class const EErrorCard({
           Text(title, style: EText.section.copyWith(color: EColors.danger)),
           ELayout.vSpace.sm,
           body,
-          if (actions.isNotEmpty) ...[
-            ELayout.vSpace.sm,
-            _actions(),
-          ],
+          if (actions.isNotEmpty) ...[ELayout.vSpace.sm, _actions()],
         ],
       ),
     );

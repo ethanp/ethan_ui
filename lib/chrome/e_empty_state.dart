@@ -34,10 +34,7 @@ class const EEmptyState({
               style: EText.body.medium,
               textAlign: TextAlign.center,
             ),
-            if (action != null) ...[
-              ELayout.vSpace.xl,
-              action!,
-            ],
+            if (action != null) ...[ELayout.vSpace.xl, action!],
           ],
         ),
       ),

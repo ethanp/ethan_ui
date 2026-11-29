@@ -193,10 +193,7 @@ class const EAppHeader({
                   _HeaderAccentMark(accent: _accent),
                   ELayout.hSpace.md,
                   Expanded(child: _titleStack()),
-                  for (final action in actions) ...[
-                    ELayout.hSpace.sm,
-                    action,
-                  ],
+                  for (final action in actions) ...[ELayout.hSpace.sm, action],
                 ],
               ),
             ),

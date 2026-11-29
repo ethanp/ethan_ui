@@ -74,20 +74,21 @@ class const ELabeledControlRow._({
   static TextStyle get labelStyle => EText.caption;
 
   /// For a [caption]: small, muted text under the label.
-  static TextStyle get captionStyle =>
-      EText.body.tiny.tertiary;
+  static TextStyle get captionStyle => EText.body.tiny.tertiary;
 
-  /// Label and [valueText] on one line, the slider full width beneath, and
+  /// Label and value on one line, the slider full width beneath, and
   /// [below] (e.g. a line tracing what the slider changes) under that.
   factory slider({
     required String label,
     Widget? caption,
     required Widget slider,
-    required String valueText,
+    String? valueText,
+    Widget? valueControl,
     Widget? below,
   }) => ELabeledControlRow._(
     label: label,
     caption: caption,
+    endControl: valueControl,
     fullWidthControl: slider,
     valueText: valueText,
     below: below,

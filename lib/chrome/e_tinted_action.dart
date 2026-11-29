@@ -146,10 +146,7 @@ class ETintedAction extends StatelessWidget {
                 maxLines: 1,
               ),
             ),
-            if (trailing != null) ...[
-              ELayout.hSpace.sm,
-              trailing!,
-            ],
+            if (trailing != null) ...[ELayout.hSpace.sm, trailing!],
           ],
         ),
         if (showSubtitle || showChip) ...[
@@ -235,10 +232,7 @@ class ETintedAction extends StatelessWidget {
             Icon(icon, size: 16, color: accent),
             ELayout.hSpace.sm,
             if (bounded) Expanded(child: labelColumn) else labelColumn,
-            if (trailing != null) ...[
-              ELayout.hSpace.xs,
-              trailing!,
-            ],
+            if (trailing != null) ...[ELayout.hSpace.xs, trailing!],
           ],
         );
       },

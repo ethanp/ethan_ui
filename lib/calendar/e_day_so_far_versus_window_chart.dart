@@ -99,11 +99,7 @@ class _EDaySoFarVersusWindowChartState()
   Widget _paceColumn(DaySoFarVersusWindowAverage pace) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _headlines(pace),
-        ELayout.vSpace.md,
-        _plot(pace),
-      ],
+      children: [_headlines(pace), ELayout.vSpace.md, _plot(pace)],
     );
   }
 
@@ -128,10 +124,7 @@ class _EDaySoFarVersusWindowChartState()
             asOfClock: _selectedMinute.clockFromMidnight,
           ),
         ),
-        if (!_isAtNow) ...[
-          ELayout.hSpace.sm,
-          _clearToNow(),
-        ],
+        if (!_isAtNow) ...[ELayout.hSpace.sm, _clearToNow()],
       ],
     );
   }

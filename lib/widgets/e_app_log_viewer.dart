@@ -132,9 +132,7 @@ class _EAppLogViewerState() extends State<EAppLogViewer> {
   }
 
   Widget _filterField() {
-    final borderColor = _filterIsInvalidRegex
-        ? EColors.danger
-        : EColors.border;
+    final borderColor = _filterIsInvalidRegex ? EColors.danger : EColors.border;
     return TextField(
       controller: _filterController,
       style: TextStyle(

@@ -69,10 +69,7 @@ class const ErrorReportDialog({
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 220),
             child: SingleChildScrollView(
-              child: SelectableText(
-                reportBody,
-                style: EText.mono,
-              ),
+              child: SelectableText(reportBody, style: EText.mono),
             ),
           ),
         ],

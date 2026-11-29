@@ -94,7 +94,7 @@ class _ESplitPanesState() extends State<ESplitPanes> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: ELayout.spaceLg,
-          children: [widget.left, widget.right],
+          children: [_ownSelection(widget.left), _ownSelection(widget.right)],
         ),
       ),
     };
@@ -125,9 +125,21 @@ class _ESplitPanesState() extends State<ESplitPanes> {
       ESplitPanesKind.browse => content,
       ESplitPanesKind.columns => SingleChildScrollView(
         padding: widget.columnPadding,
-        child: content,
+        child: _ownSelection(content),
       ),
     };
+  }
+
+  /// Each column selects on its own: one scope over both would order lines
+  /// by position, so a drag in one column would run into the other. Controls
+  /// inside keep their taps and drags; only text is selectable.
+  Widget _ownSelection(Widget column) {
+    return Builder(
+      builder: (context) {
+        if (SelectionContainer.maybeOf(context) != null) return column;
+        return SelectionArea(child: column);
+      },
+    );
   }
 
   void _setSizedWidthFromPointer(Offset globalPosition) {

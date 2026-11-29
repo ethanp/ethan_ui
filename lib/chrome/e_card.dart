@@ -5,6 +5,11 @@ import 'e_surface.dart';
 
 /// A padded [ESurface]. Raised ([ESurfaceKind.panel]) by default; pass
 /// [ESurfaceKind.row] for a flat card inside a dense list.
+///
+/// The card's text is selectable, and a selection stays inside the card: one
+/// [SelectionArea] above side-by-side cards would order their lines by
+/// position and let a drag jump into the neighbouring card. A card inside an
+/// existing selection scope joins it instead of nesting another.
 class const ECard({
   super.key,
   required final Widget child,
@@ -15,12 +20,14 @@ class const ECard({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ESurface(
+    final Widget cardSurface = ESurface(
       kind: kind,
       padding: padding,
       margin: margin,
       onActivated: onActivated,
       child: child,
     );
+    if (SelectionContainer.maybeOf(context) != null) return cardSurface;
+    return SelectionArea(child: cardSurface);
   }
 }

@@ -95,6 +95,7 @@ export 'widgets/e_history_date_scrubber.dart';
 export 'widgets/e_copyable_rows_selection_area.dart';
 export 'widgets/e_selectable_lines.dart';
 export 'widgets/e_load_error_view.dart';
+export 'widgets/e_pull_to_refresh.dart';
 export 'widgets/e_panel.dart';
 export 'widgets/e_text_field.dart';
 export 'widgets/error_report_body.dart';

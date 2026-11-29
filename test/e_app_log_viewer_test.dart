@@ -13,9 +13,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: SizedBox(height: 400, child: EAppLogViewer()),
-        ),
+        home: Scaffold(body: SizedBox(height: 400, child: EAppLogViewer())),
       ),
     );
     await tester.pumpAndSettle();
