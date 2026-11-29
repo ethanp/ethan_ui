@@ -19,10 +19,9 @@ class const EMonthStackPeriodSummary({
               Text(
                 '${presentation.activeDays}',
                 textAlign: TextAlign.center,
-                style: EText.caption.copyWith(
+                style: EText.body.tiny.copyWith(
                   color: EColors.textSecondary,
                   fontWeight: FontWeight.w600,
-                  fontSize: 10,
                 ),
               ),
               Text(
@@ -41,7 +40,7 @@ class const EMonthStackPeriodSummary({
           Expanded(
             child: Text(
               presentation.measureCaption!,
-              style: EText.caption.copyWith(fontSize: 10),
+              style: EText.body.tiny.tertiary,
             ),
           ),
         ],

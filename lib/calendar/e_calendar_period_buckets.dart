@@ -73,7 +73,7 @@ abstract final class ECalendarPeriodBuckets() {
     final buckets = <DateTime, ECalendarPeriodBucket>{};
     for (final day in days) {
       final periodStart = periodStartOf(day.date);
-      final existing =
+      final existingBucket =
           buckets[periodStart] ??
           ECalendarPeriodBucket(
             periodStart: periodStart,
@@ -83,9 +83,9 @@ abstract final class ECalendarPeriodBuckets() {
           );
       buckets[periodStart] = ECalendarPeriodBucket(
         periodStart: periodStart,
-        periodEnd: existing.periodEnd,
-        activeDays: existing.activeDays + (day.isActive ? 1 : 0),
-        measureSum: existing.measureSum + day.quantity,
+        periodEnd: existingBucket.periodEnd,
+        activeDays: existingBucket.activeDays + (day.isActive ? 1 : 0),
+        measureSum: existingBucket.measureSum + day.quantity,
       );
     }
 

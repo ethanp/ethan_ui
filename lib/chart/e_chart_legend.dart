@@ -90,7 +90,7 @@ class const EChartLegend({required final List<EChartLegendEntry> entries})
     required bool showLeadingRule,
     required bool hasNextColumn,
   }) {
-    final rows = Column(
+    final entryRows = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var row = 0; row < rowCount; row++)
@@ -103,7 +103,7 @@ class const EChartLegend({required final List<EChartLegendEntry> entries})
         left: showLeadingRule ? ELayout.spaceMd : 0,
         right: hasNextColumn ? ELayout.spaceMd : 0,
       ),
-      child: rows,
+      child: entryRows,
     );
     if (!showLeadingRule) return paddedRows;
     return DecoratedBox(
@@ -115,7 +115,7 @@ class const EChartLegend({required final List<EChartLegendEntry> entries})
   }
 
   Widget _valueCell(EChartLegendEntry entry) {
-    final value = entry.value;
+    final legendValue = entry.value;
     return _hitTarget(
       entry,
       Padding(
@@ -124,9 +124,9 @@ class const EChartLegend({required final List<EChartLegendEntry> entries})
           top: ELayout.spaceXs,
           bottom: ELayout.spaceXs,
         ),
-        child: value == null
+        child: legendValue == null
             ? const SizedBox.shrink()
-            : Text(value, style: _valueStyle(entry)),
+            : Text(legendValue, style: _valueStyle(entry)),
       ),
     );
   }

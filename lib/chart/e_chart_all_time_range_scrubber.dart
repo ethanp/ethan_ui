@@ -2,6 +2,7 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_chart_date_scale.dart';
+import '../theme/e_colors.dart';
 import 'e_chart_visible_range.dart';
 import 'e_chart_visible_range_scrubber.dart';
 
@@ -34,7 +35,7 @@ class const EChartAllTimeRangeScrubber({
   final DateTime? rangeEnd,
   required final EChartVisibleRange visible,
   required final ValueChanged<EChartVisibleRange> onVisibleRangeChanged,
-  final Color lineColor = const Color(0xFFD4B84C),
+  final Color lineColor = EColors.chartMeasureGold,
   final Color? windowColor,
   final double height = 56,
 }) extends StatelessWidget {

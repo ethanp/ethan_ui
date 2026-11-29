@@ -2,6 +2,7 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
+import '../theme/e_layout.dart';
 import '../theme/e_text.dart';
 import 'e_chart_glaze.dart';
 import 'e_donut_layout.dart';
@@ -128,7 +129,7 @@ class _EDonutPainter({
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         placement.rect.deflate(2),
-        const Radius.circular(10),
+        const Radius.circular(ELayout.radiusSm),
       ),
       Paint()
         ..color = _haloColor

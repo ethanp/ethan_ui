@@ -23,7 +23,7 @@ class const EChartVisibleRangeScrubber({
   required final EChartVisibleRange visible,
   required final ValueChanged<EChartVisibleRange> onVisibleRangeChanged,
   required final CustomPainter plot,
-  final Color windowColor = const Color(0xFFD4B84C),
+  final Color windowColor = EColors.chartMeasureGold,
   final double height = 56,
   final String? semanticLabel,
 }) extends StatelessWidget {
@@ -206,13 +206,19 @@ class _ScrubberHorizontalDragRecognizer()
   }
 }
 
+abstract final class _ScrubberMarks() {
+  static const plotCornerRadius = 4.0;
+  static const handleCornerRadius = 2.0;
+  static const outsideWindowShade = Color(0x99000000);
+}
+
 class _ScrubberTrackBackdrop({required final CustomPainter plot})
     extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final plotRect = RRect.fromRectAndRadius(
       Offset.zero & size,
-      const Radius.circular(4),
+      const Radius.circular(_ScrubberMarks.plotCornerRadius),
     );
     canvas.save();
     canvas.clipRRect(plotRect);
@@ -238,7 +244,7 @@ class _VisibleRangeWindowPainter({
   void paint(Canvas canvas, Size size) {
     final plotRect = RRect.fromRectAndRadius(
       Offset.zero & size,
-      const Radius.circular(4),
+      const Radius.circular(_ScrubberMarks.plotCornerRadius),
     );
     canvas.save();
     canvas.clipRRect(plotRect);
@@ -249,7 +255,7 @@ class _VisibleRangeWindowPainter({
   void _paintVisibleWindow(Canvas canvas, Size size) {
     final left = _xForDate(visible.start, size.width);
     final right = _xForDate(visible.end, size.width).clamp(left, size.width);
-    final outside = Paint()..color = const Color(0x99000000);
+    final outside = Paint()..color = _ScrubberMarks.outsideWindowShade;
     if (left > 0) {
       canvas.drawRect(Rect.fromLTRB(0, 0, left, size.height), outside);
     }
@@ -282,7 +288,7 @@ class _VisibleRangeWindowPainter({
           width: 4,
           height: size.height - 8,
         ),
-        const Radius.circular(2),
+        const Radius.circular(_ScrubberMarks.handleCornerRadius),
       ),
       handle,
     );
@@ -293,7 +299,7 @@ class _VisibleRangeWindowPainter({
           width: 4,
           height: size.height - 8,
         ),
-        const Radius.circular(2),
+        const Radius.circular(_ScrubberMarks.handleCornerRadius),
       ),
       handle,
     );

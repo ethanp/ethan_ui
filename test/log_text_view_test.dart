@@ -4,58 +4,61 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('copying a multi-line selection keeps each line on its own line', (
-    tester,
-  ) async {
-    String? clipboardText;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      (methodCall) async {
-        if (methodCall.method == 'Clipboard.setData') {
-          clipboardText =
-              (methodCall.arguments as Map<Object?, Object?>)['text']
-                  as String?;
-        }
-        return null;
-      },
-    );
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+  testWidgets(
+    'copying a multi-line selection keeps each line on its own line',
+    (tester) async {
+      String? clipboardText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
-        null,
-      ),
-    );
+        (methodCall) async {
+          if (methodCall.method == 'Clipboard.setData') {
+            clipboardText =
+                (methodCall.arguments as Map<Object?, Object?>)['text']
+                    as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
 
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: LogTextView(
-            log: '[18:32:17.56|WARN|Watch] refresh failed\n'
-                '  error: connection reset\n'
-                '\n'
-                '  #0 Watch.refresh (package:app/watch.dart:143:19)',
-            textStyle: TextStyle(fontSize: 12),
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: LogTextView(
+              log:
+                  '[18:32:17.56|WARN|Watch] refresh failed\n'
+                  '  error: connection reset\n'
+                  '\n'
+                  '  #0 Watch.refresh (package:app/watch.dart:143:19)',
+              textStyle: TextStyle(fontSize: 12),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('refresh failed'));
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.meta);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.meta);
-    await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('refresh failed'));
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.meta);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.meta);
+      await tester.pumpAndSettle();
 
-    expect(
-      clipboardText,
-      '[18:32:17.56|WARN|Watch] refresh failed\n'
-      '  error: connection reset\n'
-      '\n'
-      '  #0 Watch.refresh (package:app/watch.dart:143:19)',
-    );
-  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+      expect(
+        clipboardText,
+        '[18:32:17.56|WARN|Watch] refresh failed\n'
+        '  error: connection reset\n'
+        '\n'
+        '  #0 Watch.refresh (package:app/watch.dart:143:19)',
+      );
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 
   testWidgets('clearing a scrolled log does not leave a scrollbar behind', (
     tester,

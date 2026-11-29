@@ -21,6 +21,9 @@ class const EAppHeader({
   final String? eyebrow,
   final String? subtitle,
 
+  /// Defaults to [EColors.textMuted].
+  final Color? subtitleColor,
+
   /// Glow for the accent rail and eyebrow. Defaults to [EColors.accentGlow].
   final Color? accent,
 
@@ -135,9 +138,8 @@ class const EAppHeader({
     return chrome;
   }
 
-  TextStyle get _subtitleStyle => EText.caption.copyWith(
-    color: EColors.textMuted,
-    fontSize: ELayout.typeSize(12),
+  TextStyle get _subtitleStyle => EText.label.small.copyWith(
+    color: subtitleColor ?? EColors.textMuted,
     height: 1.15,
   );
 

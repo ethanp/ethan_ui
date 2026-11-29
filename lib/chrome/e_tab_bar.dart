@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
+import '../theme/e_text.dart';
 
 class const ETab({required final IconData icon, required final String label});
 
@@ -78,16 +79,11 @@ class const _ETabButton({
           ),
           Text(
             tab.label,
-            style: TextStyle(
-              inherit: false,
-              fontFamily: 'CupertinoSystemText',
-              fontFamilyFallback: const ['.AppleSystemUIFont', '.SF Pro Text'],
-              fontSize: 10,
+            style: EText.body.tiny.copyWith(
               fontWeight: FontWeight.w500,
               letterSpacing: -0.24,
               height: 1,
               color: color,
-              textBaseline: TextBaseline.alphabetic,
             ),
           ),
           const SizedBox(height: 6),

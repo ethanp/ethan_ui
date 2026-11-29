@@ -1,8 +1,7 @@
-import 'dart:collection';
-
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'log_line_selection.dart';
 
 /// One rendered log line for [LogTextView].
 class const LogTextLine({
@@ -73,7 +72,7 @@ class const LogTextView({
 
 class _LogTextViewState() extends State<LogTextView> {
   final FocusNode _selectionFocusNode = FocusNode(debugLabel: 'LogTextView');
-  final _SelectedLogLines _selectedLogLines = _SelectedLogLines();
+  final SelectedLogLines _selectedLogLines = SelectedLogLines();
   ScrollController? _ownedController;
   bool _hugBottom = true;
   bool _programmaticScrollInProgress = false;
@@ -352,14 +351,14 @@ class _LogTextViewState() extends State<LogTextView> {
         itemBuilder: (context, index) {
           final line = logLines[index];
           final highlight = _firstHighlightMatchingLine(line.text);
-          return _SelectableLogLine(
+          return SelectableLogLine(
             lineIndex: index,
             isBlank: line.text.isEmpty,
             selectedLogLines: _selectedLogLines,
             child: Text(
               // An empty Text has nothing to select, so a blank line would
               // drop out of a copied selection. Its stand-in space copies as
-              // nothing (see _LogLineSelection).
+              // nothing (see LogLineSelection).
               line.text.isEmpty ? ' ' : line.text,
               style: widget.textStyle.copyWith(
                 color: highlight?.color ?? line.color ?? widget.textStyle.color,
@@ -433,101 +432,4 @@ class _LogTextViewState() extends State<LogTextView> {
       setState(() => _hugBottom = true);
     }
   }
-}
-
-/// The log lines currently built under one [LogTextView], by line index, so
-/// each line can tell where the selection starts and ends. Lines the
-/// selection touches stay built while scrolled away (selection keep-alive).
-class _SelectedLogLines() {
-  final SplayTreeMap<int, _LogLineSelection> _lineSelectionsByIndex =
-      SplayTreeMap();
-
-  void register(_LogLineSelection lineSelection) =>
-      _lineSelectionsByIndex[lineSelection.lineIndex] = lineSelection;
-
-  void unregister(_LogLineSelection lineSelection) {
-    if (_lineSelectionsByIndex[lineSelection.lineIndex] != lineSelection) {
-      return;
-    }
-    _lineSelectionsByIndex.remove(lineSelection.lineIndex);
-  }
-
-  /// -1 when no line holds selected text.
-  int get lastSelectedLineIndex {
-    for (final lineIndex in _lineSelectionsByIndex.keys.toList().reversed) {
-      if (_lineSelectionsByIndex[lineIndex]!.holdsSelectedText) {
-        return lineIndex;
-      }
-    }
-    return -1;
-  }
-}
-
-/// [SelectionArea] joins the text of separate [Text] widgets with nothing in
-/// between, so a multi-line selection would copy as one run-on line. Each log
-/// line puts its own line break back when the selection continues past it.
-class _LogLineSelection({
-  required var int lineIndex,
-
-  /// Shown as one space so it can be selected; copied as an empty line.
-  required var bool isBlank,
-  required final _SelectedLogLines _selectedLogLines,
-}) extends StaticSelectionContainerDelegate {
-  bool get holdsSelectedText => value.status == SelectionStatus.uncollapsed;
-
-  @override
-  SelectedContent? getSelectedContent() {
-    final SelectedContent? lineContent = super.getSelectedContent();
-    if (lineContent == null) return null;
-    final String lineText = isBlank ? '' : lineContent.plainText;
-    final String lineBreak = _selectedLogLines.lastSelectedLineIndex > lineIndex
-        ? '\n'
-        : '';
-    return SelectedContent(plainText: '$lineText$lineBreak');
-  }
-}
-
-class const _SelectableLogLine({
-  required final int lineIndex,
-  required final bool isBlank,
-  required final _SelectedLogLines selectedLogLines,
-  required final Widget child,
-}) extends StatefulWidget {
-  @override
-  State<_SelectableLogLine> createState() => _SelectableLogLineState();
-}
-
-class _SelectableLogLineState() extends State<_SelectableLogLine> {
-  late final _LogLineSelection _lineSelection = _LogLineSelection(
-    lineIndex: widget.lineIndex,
-    isBlank: widget.isBlank,
-    selectedLogLines: widget.selectedLogLines,
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    widget.selectedLogLines.register(_lineSelection);
-  }
-
-  @override
-  void didUpdateWidget(covariant _SelectableLogLine oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _lineSelection.isBlank = widget.isBlank;
-    if (oldWidget.lineIndex == widget.lineIndex) return;
-    oldWidget.selectedLogLines.unregister(_lineSelection);
-    _lineSelection.lineIndex = widget.lineIndex;
-    widget.selectedLogLines.register(_lineSelection);
-  }
-
-  @override
-  void dispose() {
-    widget.selectedLogLines.unregister(_lineSelection);
-    _lineSelection.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      SelectionContainer(delegate: _lineSelection, child: widget.child);
 }

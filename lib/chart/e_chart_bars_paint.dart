@@ -47,7 +47,7 @@ class const EChartBarsPaint<T extends Object>({
           selectedPoint!.seriesId == seriesItem.id &&
           selectedPoint!.pointId == point.id;
       if (!isSelected) continue;
-      final radius = Radius.circular(math.min(4, bar.width / 2));
+      final radius = Radius.circular(math.min(EChartGlaze.barCornerRadius, bar.width / 2));
       canvas.drawRRect(
         RRect.fromRectAndCorners(bar, topLeft: radius, topRight: radius),
         Paint()

@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
+import 'package:material_ui/material_ui.dart' show Colors;
+
+import '../theme/e_colors.dart';
 
 /// The lit, slightly translucent glaze every chart mark is painted in.
 ///
@@ -10,6 +13,10 @@ import 'package:flutter/painting.dart';
 /// outer rim.
 abstract final class EChartGlaze() {
   static const _glazeAlpha = 0.9;
+  static const _barShadow = Color(0x55000000);
+
+  /// Top-corner radius of a bar's capping segment.
+  static const barCornerRadius = 4.0;
 
   /// Paints one bar segment. [capsBar] rounds the top corners of the
   /// segment that ends its bar.
@@ -20,7 +27,7 @@ abstract final class EChartGlaze() {
     required bool capsBar,
   }) {
     final cornerRadius = Radius.circular(
-      capsBar ? math.min(4.0, rect.width / 2) : 0,
+      capsBar ? math.min(barCornerRadius, rect.width / 2) : 0,
     );
     final segmentShape = RRect.fromRectAndCorners(
       rect,
@@ -47,7 +54,7 @@ abstract final class EChartGlaze() {
         rect.topLeft,
         rect.topRight,
         Paint()
-          ..color = const Color(0x55000000)
+          ..color = _barShadow
           ..strokeWidth = 1,
       );
     }
@@ -75,8 +82,8 @@ abstract final class EChartGlaze() {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            const Color(0xFFFFFFFF).withValues(alpha: 0.25 * opacity),
-            const Color(0xFFFFFFFF).withValues(alpha: 0.04 * opacity),
+            Colors.white.withValues(alpha: 0.25 * opacity),
+            Colors.white.withValues(alpha: 0.04 * opacity),
           ],
         ).createShader(streak),
     );
@@ -133,7 +140,7 @@ abstract final class EChartGlaze() {
       sweep,
       false,
       ringPaint(thickness * 0.1)
-        ..color = const Color(0x33FFFFFF)
+        ..color = EColors.bevelHighlight
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
     );
   }

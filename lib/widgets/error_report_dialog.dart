@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/e_text.dart';
 import 'error_report_mail.dart';
 
 class const ErrorReportDialog({
@@ -70,7 +71,7 @@ class const ErrorReportDialog({
             child: SingleChildScrollView(
               child: SelectableText(
                 reportBody,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                style: EText.mono,
               ),
             ),
           ),

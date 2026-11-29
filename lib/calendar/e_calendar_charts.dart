@@ -9,6 +9,7 @@ import '../chart/e_chart_value_scale.dart';
 import '../chart/e_chart_visible_range.dart';
 import '../chart/e_chart_y_labels.dart';
 import '../chart/e_trailing_seven_day_smoothed_totals.dart';
+import '../theme/e_colors.dart';
 import '../theme/e_layout.dart';
 import '../theme/e_text.dart';
 import 'e_calendar_instant_quantity.dart';
@@ -23,8 +24,6 @@ class const ECalendarCharts({
   final DateTime? now,
   final int initialVisibleDayCount = EChartVisibleRange.defaultVisibleDayCount,
 }) extends StatefulWidget {
-  static const measureBarColor = Color(0xFFD4B84C);
-
   @override
   State<ECalendarCharts> createState() => _ECalendarChartsState();
 }
@@ -156,7 +155,7 @@ class _ECalendarChartsState() extends State<ECalendarCharts> {
     return EChartAllTimeRangeScrubber(
       samples: _minimapSamples,
       visible: visible,
-      lineColor: ECalendarCharts.measureBarColor,
+      lineColor: EColors.chartMeasureGold,
       onVisibleRangeChanged: (range) {
         _visibleRange.value = range;
       },
@@ -187,7 +186,7 @@ class _ECalendarChartsState() extends State<ECalendarCharts> {
           EChartSeries.line(
             id: 'daily-measure',
             points: trendPoints,
-            color: ECalendarCharts.measureBarColor,
+            color: EColors.chartMeasureGold,
             strokeWidth: 2.5,
             interpolation: EChartInterpolation.polyline,
           ),

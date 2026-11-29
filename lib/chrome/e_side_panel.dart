@@ -45,15 +45,14 @@ class const ESidePanel({
         ELayout.spaceSm,
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(title, style: EText.sectionTitle),
+          Expanded(child: Text(title, style: EText.sectionTitle)),
           if (onDismiss != null)
             IconButton(
-              icon: const Icon(Icons.chevron_left, size: 18),
+              icon: const Icon(Icons.close_rounded, size: 18),
               color: EColors.textMuted,
               visualDensity: VisualDensity.compact,
-              tooltip: 'Hide $title',
+              tooltip: 'Close $title',
               onPressed: onDismiss,
             ),
         ],

@@ -41,6 +41,9 @@ abstract final class EColors() {
 
   static const mono = Color(0xFFD1D9E6);
 
+  /// Gold of the measure being charted (bars, window, all-time line).
+  static const chartMeasureGold = Color(0xFFD4B84C);
+
   static const scaffoldGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,

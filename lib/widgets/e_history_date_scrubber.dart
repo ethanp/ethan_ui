@@ -237,7 +237,7 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
       children: [
         Positioned.fill(
           child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 200),
+            duration: EMotion.standard,
             opacity: _isDragging ? 1 : 0,
             child: CustomPaint(
               painter: _MonthTicksPainter(
@@ -264,11 +264,11 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
       right: _edge == _ScrubberEdge.right ? 3 : null,
       top: centerY - height / 2,
       child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 220),
+        duration: EMotion.standard,
         opacity: _isDragging ? 1 : (_isActive ? 0.75 : 0),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOutCubic,
+          duration: EMotion.fast,
+          curve: EMotion.curve,
           width: width,
           height: height,
           decoration: BoxDecoration(
@@ -297,12 +297,12 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
         translation: const Offset(0, -0.5),
         child: IgnorePointer(
           child: AnimatedScale(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutBack,
+            duration: EMotion.standard,
+            curve: EMotion.curveEmphasized,
             alignment: onLeft ? Alignment.centerLeft : Alignment.centerRight,
             scale: _isDragging ? 1 : 0.6,
             child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 150),
+              duration: EMotion.fast,
               opacity: _isDragging ? 1 : 0,
               child: Container(
                 padding: const EdgeInsets.symmetric(
@@ -311,12 +311,12 @@ class _EHistoryDateScrubberState() extends State<EHistoryDateScrubber> {
                 ),
                 decoration: BoxDecoration(
                   color: EColors.surfaceRaised.withValues(alpha: 0.94),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: ELayout.borderRadiusMd,
                   border: Border.all(
                     color: EColors.accent.withValues(alpha: 0.45),
                   ),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x66000000), blurRadius: 18),
+                  boxShadow: [
+                    BoxShadow(color: EColors.bevelShadow, blurRadius: 18),
                   ],
                 ),
                 child: _bubbleText(day, onLeft),

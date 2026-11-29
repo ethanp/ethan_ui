@@ -75,7 +75,7 @@ class const ELabeledControlRow._({
 
   /// For a [caption]: small, muted text under the label.
   static TextStyle get captionStyle =>
-      EText.caption.copyWith(fontSize: ELayout.typeSize(10));
+      EText.body.tiny.tertiary;
 
   /// Label and [valueText] on one line, the slider full width beneath, and
   /// [below] (e.g. a line tracing what the slider changes) under that.
