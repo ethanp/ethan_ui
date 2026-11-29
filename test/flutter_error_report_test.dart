@@ -7,7 +7,8 @@ void main() {
     tester,
   ) async {
     FlutterErrorDetails? overflowDetails;
-    final void Function(FlutterErrorDetails)? testHandler = FlutterError.onError;
+    final void Function(FlutterErrorDetails)? testHandler =
+        FlutterError.onError;
     FlutterError.onError = (details) => overflowDetails = details;
     await tester.pumpWidget(
       const Directionality(
@@ -25,10 +26,10 @@ void main() {
 
     final String report = FlutterErrorReport(overflowDetails!).text;
 
-    expect(report, startsWith('A RenderFlex overflowed by 50 pixels'));
-    expect(report, contains('widget: Row'));
-    expect(report, contains('constraints: BoxConstraints(w=50.0'));
+    expect(report, startsWith('RenderFlex overflowed 50 px at the right'));
+    expect(report, contains('space: 50 px wide available, 100 px needed'));
+    expect(report, contains('widgets: Row ← SizedBox'));
     expect(report, isNot(contains('Consider applying')));
-    expect(report, isNot(contains('◢')));
+    expect(report, isNot(contains('BoxConstraints')));
   });
 }

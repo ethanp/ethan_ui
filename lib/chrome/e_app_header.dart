@@ -33,6 +33,11 @@ class const EAppHeader({
 
   /// When null, height is derived from the title stack and action plate.
   final double? height,
+
+  /// Lines of small label text an action carries beyond the standard plate
+  /// (a plate with a second figure under its value); the header grows by
+  /// that many lines.
+  final int extraActionLines = 0,
   final bool automaticallyImplyLeading = true,
 
   /// Indeterminate reload strip under the title row; caption names what is loading.
@@ -60,7 +65,8 @@ class const EAppHeader({
     }
     const verticalPadding = ELayout.spaceSm * 2;
     final double actionPlate = math.max(
-      ETintedAction.compactPlateHeight(textScaler),
+      ETintedAction.compactPlateHeight(textScaler) +
+          extraActionLines * _lineHeight(EText.label.small, textScaler),
       _impliesLeadingSlot ? _HeaderChrome.leadingSlot : 0,
     );
     // One extra pixel: device-pixel rounding can still exceed the measured

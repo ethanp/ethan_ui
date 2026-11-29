@@ -1,74 +1,29 @@
 import 'package:flutter/widgets.dart';
 
 /// The text of a Flutter framework error as the error banner and run log show
-/// it: what went wrong and which widget did it, without Flutter's advice
-/// paragraphs, striped-pattern art, or DevTools link.
+/// it: the facts needed to fix it, without Flutter's advice paragraphs,
+/// striped-pattern art, or DevTools link.
 ///
 /// Flutter prints its full report to the console only for the first error of
 /// each kind; repeats print `Another exception was thrown: ...`. The report
 /// must therefore travel with the error rather than be read off the console.
+///
+/// A RenderFlex overflow reads as:
+///
+/// ```text
+/// RenderFlex overflowed 17 px at the bottom
+///   space: 77 px high available, 94 px needed
+///   widgets: Column ← DecoratedBox ← Padding ← EAppHeader
+///   source: EAppHeader (spend_trends/lib/ui/e_app_header.dart:43:12)
+/// ```
 class FlutterErrorReport(final FlutterErrorDetails details) {
-  /// Render object properties that locate a layout error. `creator` is the
-  /// chain of widgets that built the render object, innermost first.
-  static const _locatingPropertyNames = ['creator', 'constraints', 'size'];
+  static final _overflowSummaryPattern = RegExp(
+    r'overflowed by ([\d.]+) pixels on the (left|right|top|bottom)',
+  );
 
-  String get text {
-    final Object exception = details.exception;
-    if (exception is! FlutterError) return details.exceptionAsString();
-    final String summary = details.summary.toString().replaceAll(
-      RegExp(r'\.$'),
-      '',
-    );
-    final List<DiagnosticsNode> diagnostics = [
-      ...exception.diagnostics,
-      ...debugTransformDebugCreator(
-        details.informationCollector?.call() ?? const [],
-      ),
-    ];
-    final List<String> locatingLines = [
-      ..._locatingLines(diagnostics),
-      ..._errorCausingWidgetSourceLine(diagnostics),
-    ];
-    if (locatingLines.isNotEmpty) return [summary, ...locatingLines].join('\n');
-    return _descriptionsWithoutAdvice(diagnostics).join('\n').trimRight();
-  }
-
-  /// `widget: Row <- SizedBox ...`, `constraints: ...`, `size: ...` from the
-  /// first render object in [diagnostics] that carries them.
-  List<String> _locatingLines(List<DiagnosticsNode> diagnostics) {
-    final List<String> lines = [];
-    for (final DiagnosticsNode node in diagnostics) {
-      for (final DiagnosticsNode property in node.getProperties()) {
-        final String? name = property.name;
-        if (!_locatingPropertyNames.contains(name)) continue;
-        final String label = name == 'creator' ? 'widget' : name!;
-        lines.add('  $label: ${property.toDescription()}');
-      }
-      if (lines.isNotEmpty) return lines;
-    }
-    return lines;
-  }
-
-  /// `source: Row (spend_trends/lib/x.dart:43:12)` for the widget Flutter
-  /// names after `The relevant error-causing widget was:`. Empty when the app
-  /// was not launched with widget creation locations (release builds, tests).
-  List<String> _errorCausingWidgetSourceLine(
-    List<DiagnosticsNode> diagnostics,
-  ) {
-    final int introIndex = diagnostics.indexWhere(
-      (node) => node.toString().contains('relevant error-causing widget'),
-    );
-    if (introIndex < 0) return [];
-    final String afterIntro = diagnostics
-        .skip(introIndex + 1)
-        .map((node) => node.toStringDeep())
-        .join('\n');
-    final RegExpMatch? widgetSource = _widgetSourcePattern.firstMatch(
-      afterIntro,
-    );
-    if (widgetSource == null) return [];
-    return ['  source: ${widgetSource[1]} (${widgetSource[2]})'];
-  }
+  /// How many widgets of the creator chain (innermost first) to show; the
+  /// rest only repeats framework scaffolding.
+  static const _nearestWidgetCount = 4;
 
   /// `Row:file:///Users/x/Active/Flutter/spend_trends/lib/a.dart:43:12`.
   static final _widgetSourcePattern = RegExp(
@@ -76,6 +31,97 @@ class FlutterErrorReport(final FlutterErrorDetails details) {
     multiLine: true,
   );
 
+  String get text {
+    final Object exception = details.exception;
+    if (exception is! FlutterError) return details.exceptionAsString();
+    final List<DiagnosticsNode> diagnostics = [
+      ...exception.diagnostics,
+      ...debugTransformDebugCreator(
+        details.informationCollector?.call() ?? const [],
+      ),
+    ];
+    final RegExpMatch? overflow = _overflowSummaryPattern.firstMatch(
+      details.summary.toString(),
+    );
+    final BoxConstraints? constraints =
+        _renderObjectProperty(diagnostics, 'constraints')?.value
+            as BoxConstraints?;
+    if (overflow == null || constraints == null) {
+      return _descriptionsWithoutAdvice(diagnostics).join('\n').trimRight();
+    }
+    return [
+      'RenderFlex overflowed ${overflow[1]} px at the ${overflow[2]}',
+      _spaceLine(
+        overflowPixels: double.parse(overflow[1]!),
+        edge: overflow[2]!,
+        constraints: constraints,
+      ),
+      ?_nearestWidgetsLine(diagnostics),
+      ?_errorCausingWidgetSourceLine(diagnostics),
+    ].join('\n');
+  }
+
+  /// Space along the overflowing axis: the parent's limit, and that limit
+  /// plus the overflow, which is what the children asked for.
+  String _spaceLine({
+    required double overflowPixels,
+    required String edge,
+    required BoxConstraints constraints,
+  }) {
+    final bool isHorizontal = edge == 'left' || edge == 'right';
+    final double available = isHorizontal
+        ? constraints.maxWidth
+        : constraints.maxHeight;
+    final String axisName = isHorizontal ? 'wide' : 'high';
+    if (available.isInfinite) return '  space: unbounded $axisName';
+    return '  space: ${_pixels(available)} px $axisName available, '
+        '${_pixels(available + overflowPixels)} px needed';
+  }
+
+  String? _nearestWidgetsLine(List<DiagnosticsNode> diagnostics) {
+    final DiagnosticsNode? creator = _renderObjectProperty(
+      diagnostics,
+      'creator',
+    );
+    if (creator == null) return null;
+    final List<String> widgetNames = creator.toDescription().split(' ← ');
+    return '  widgets: ${widgetNames.take(_nearestWidgetCount).join(' ← ')}';
+  }
+
+  /// `source: Row (spend_trends/lib/x.dart:43:12)` for the widget Flutter
+  /// names after `The relevant error-causing widget was:`. Null when the app
+  /// was not launched with widget creation locations (release builds, tests).
+  String? _errorCausingWidgetSourceLine(List<DiagnosticsNode> diagnostics) {
+    final int introIndex = diagnostics.indexWhere(
+      (node) => node.toString().contains('relevant error-causing widget'),
+    );
+    if (introIndex < 0) return null;
+    final RegExpMatch? widgetSource = _widgetSourcePattern.firstMatch(
+      diagnostics
+          .skip(introIndex + 1)
+          .map((node) => node.toStringDeep())
+          .join('\n'),
+    );
+    if (widgetSource == null) return null;
+    return '  source: ${widgetSource[1]} (${widgetSource[2]})';
+  }
+
+  /// A render object property (`creator`, `constraints`, ...) from the first
+  /// diagnostics node that has it.
+  DiagnosticsNode? _renderObjectProperty(
+    List<DiagnosticsNode> diagnostics,
+    String propertyName,
+  ) {
+    for (final DiagnosticsNode node in diagnostics) {
+      for (final DiagnosticsNode property in node.getProperties()) {
+        if (property.name == propertyName) return property;
+      }
+    }
+    return null;
+  }
+
+  /// Errors that are not RenderFlex overflows keep their own description;
+  /// only advice, hidden detail, and the striped-pattern art are dropped.
   List<String> _descriptionsWithoutAdvice(List<DiagnosticsNode> diagnostics) {
     return diagnostics
         .where(
@@ -88,4 +134,7 @@ class FlutterErrorReport(final FlutterErrorDetails details) {
         .where((text) => !text.startsWith('◢'))
         .toList();
   }
+
+  String _pixels(double pixels) =>
+      pixels.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
 }

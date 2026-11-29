@@ -52,6 +52,7 @@ export 'theme/e_theme.dart';
 
 export 'layout/e_aligned_figure_columns.dart';
 export 'layout/e_balanced_rows_tile_grid.dart';
+export 'layout/e_bullet_list.dart';
 export 'layout/e_card_header.dart';
 export 'layout/e_labeled_control_table.dart';
 export 'layout/e_readable_measure.dart';
