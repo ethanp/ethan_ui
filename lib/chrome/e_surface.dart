@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
-import '../theme/e_grain.dart';
 import '../theme/e_layout.dart';
 
 /// Semantic surface roles for the machined-console look.
@@ -122,7 +121,6 @@ class const ESurface({
           accent ?? EColors.accent,
         ),
       },
-      image: kind == ESurfaceKind.inset ? null : EGrain.image,
       color: kind == ESurfaceKind.inset ? EColors.surfaceInset : null,
       borderRadius: radius,
       border: Border.all(color: borderColor, width: borderWidth),

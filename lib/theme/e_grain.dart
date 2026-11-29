@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Prefer `EDitheredGradient` for new work: it dithers the gradient's own
+/// values and leaves no visible texture, where this tile reads as grain on
+/// glass surfaces. Kept for the sheet panels and themes that still use it.
+///
 /// Faint noise laid over a gradient so its 8-bit color steps stop reading as
 /// contour bands (the "plaid" on dark, low-contrast backgrounds). Flutter
 /// does not dither gradients itself.

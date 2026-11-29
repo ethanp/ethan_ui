@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
-import '../theme/e_grain.dart';
+import '../theme/e_dithered_gradient.dart';
 import '../theme/e_layout.dart';
 
 /// Standard screen shell: dark backdrop lit by a cool teal glow from the top
@@ -22,29 +22,21 @@ class const EScaffoldShell({
     // The backdrop wraps the whole Scaffold, not just its body, so a
     // transparent app bar sits on the same gradient and glow as the content
     // below it instead of on a flat, darker band.
-    return DecoratedBox(
-      decoration: const BoxDecoration(gradient: EColors.scaffoldGradient),
+    return ColoredBox(
+      color: EColors.background,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: EColors.ambientEmberGlowGradient,
-            ),
-          ),
+          const EDitheredGradient(gradient: EColors.scaffoldGradient),
+          const EDitheredGradient(gradient: EColors.ambientEmberGlowGradient),
           const Align(
             alignment: Alignment.topCenter,
             child: SizedBox(
               height: 240,
               width: double.infinity,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: EColors.ambientGlowGradient,
-                ),
-              ),
+              child: EDitheredGradient(gradient: EColors.ambientGlowGradient),
             ),
           ),
-          const DecoratedBox(decoration: BoxDecoration(image: EGrain.image)),
           Scaffold(
             backgroundColor: Colors.transparent,
             // The bar is frosted, so content scrolls on beneath it. Scaffold
