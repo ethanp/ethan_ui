@@ -8,21 +8,35 @@ class const EChartValueScale({
   required final List<double> ticks,
   final String tickSuffix = '',
 }) {
+  /// Builds a scale from 0 snapped to 1 / 2 / 5 × 10^n ticks that covers
+  /// [dataMax] in about [targetTickCount] steps.
+  ///
+  /// When [dataMax] is ≤ 0, uses [fallbackMax] instead.
+  ///
+  /// When [labelHeadroomInSteps] is above 0 and [dataMax] lands within that
+  /// many tick steps of the top tick, [max] extends that far above the top
+  /// tick (which stays the last entry of [ticks]) so a label drawn above the
+  /// peak has room. Without it, [max] is the top tick.
   factory nice(
     double dataMax, {
     int targetTickCount = 4,
     double fallbackMax = 1,
+    double labelHeadroomInSteps = 0,
     String tickSuffix = '',
   }) {
-    final scale = NiceValueScale.forMax(
-      dataMax,
-      targetTickCount: targetTickCount,
-      fallbackMax: fallbackMax,
-    );
+    final positiveMax = dataMax > 0 ? dataMax : fallbackMax;
+    final step = (positiveMax / targetTickCount).niceNumber(round: true);
+    final niceMax = (positiveMax / step).ceil() * step;
+    final ticks = <double>[];
+    for (var tick = 0.0; tick <= niceMax + step * 0.001; tick += step) {
+      ticks.add(tick);
+    }
+    final headroom = step * labelHeadroomInSteps;
+    final hasRoomForPeakLabel = positiveMax < niceMax - headroom;
     return EChartValueScale(
       min: 0,
-      max: scale.max,
-      ticks: scale.ticks,
+      max: hasRoomForPeakLabel ? niceMax : niceMax + headroom,
+      ticks: ticks,
       tickSuffix: tickSuffix,
     );
   }
