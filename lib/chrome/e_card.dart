@@ -25,6 +25,7 @@ class const ECard({
       padding: padding,
       margin: margin,
       onActivated: onActivated,
+      selectable: false,
       child: child,
     );
     if (SelectionContainer.maybeOf(context) != null) return cardSurface;
