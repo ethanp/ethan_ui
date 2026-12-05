@@ -23,13 +23,14 @@ enum EBeforeAfterCompareMode({required final IconData icon}) {
 ///
 /// Each mode remembers its own slider value while the widget lives. Fade
 /// amount 0 shows only the before image; divider position 0 shows only the
-/// after image. The mode toggle shows only when [onModeChanged] is set.
+/// after image. The mode toggle is replaced by a static icon when [canSwitchMode] is false.
 /// Callbacks ending in `Changed` fire continuously while dragging; `ChangeEnd`
 /// callbacks fire once on release.
 class const EBeforeAfterImageCompare({
   required final Uint8List beforeBytes,
   required final Uint8List afterBytes,
   final EBeforeAfterCompareMode mode = EBeforeAfterCompareMode.fade,
+  final bool canSwitchMode = true,
   final double initialFadeAmount = 0.0,
   final double initialDividerPosition = 0.5,
   final ValueChanged<EBeforeAfterCompareMode>? onModeChanged,
@@ -91,7 +92,7 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
       fit: StackFit.expand,
       children: [
         widget.imageStageBuilder?.call(imageStack) ??
-            Center(child: FittedBox(child: imageStack)),
+            FittedBox(child: imageStack),
         ?widget.stageOverlay,
       ],
     );
@@ -105,6 +106,7 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
     final afterImageTransform = widget.afterImageTransform;
     if (afterImageTransform == null) return afterImage;
     return Transform(
+      key: const ValueKey<String>('before-after-after-image-transform'),
       transform: afterImageTransform,
       alignment: Alignment.topLeft,
       child: afterImage,
@@ -163,9 +165,18 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
                           _DividerDragRecognizer
                         >(() => _DividerDragRecognizer(), (recognizer) {
                           recognizer.onUpdate = (details) {
+                            // The image stack may be scaled (fit to the
+                            // stage, zoomed camera), so convert the pointer
+                            // delta from screen pixels to stack pixels.
+                            final screenPixelsPerStackPixel =
+                                (context.findRenderObject()! as RenderBox)
+                                    .getTransformTo(null)
+                                    .getMaxScaleOnAxis();
                             _setDividerPosition(
                               (_dividerPosition +
-                                      details.delta.dx / stackWidth)
+                                      details.delta.dx /
+                                          screenPixelsPerStackPixel /
+                                          stackWidth)
                                   .clamp(0.0, 1.0),
                             );
                           };
@@ -175,10 +186,7 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
                         }),
                   },
                   child: Center(
-                    child: Container(
-                      width: 2,
-                      color: EColors.accentGlow,
-                    ),
+                    child: Container(width: 2, color: EColors.accentGlow),
                   ),
                 ),
               ),
@@ -225,7 +233,7 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
   }
 
   Widget _modeControl() {
-    if (widget.onModeChanged == null) {
+    if (!widget.canSwitchMode) {
       return const Icon(Icons.compare, size: 20, color: EColors.textMuted);
     }
     return IconButton(
@@ -236,11 +244,9 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
   }
 
   void _switchMode() {
-    final onModeChanged = widget.onModeChanged;
-    if (onModeChanged == null) return;
     final nextMode = _mode.next;
     setState(() => _mode = nextMode);
-    onModeChanged(nextMode);
+    widget.onModeChanged?.call(nextMode);
   }
 
   void _setSliderValue(double value) {

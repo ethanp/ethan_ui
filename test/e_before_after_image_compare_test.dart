@@ -5,15 +5,87 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 final _onePixelPng = Uint8List.fromList([
-  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
-  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
-  0x0A, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
-  0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49,
-  0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0A,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
 ]);
 
 const _dividerHandle = ValueKey<String>('before-after-divider-handle');
+
+Future<void> _pumpCompare(WidgetTester tester, Widget compare) async {
+  await tester.pumpWidget(compare);
+  await tester.runAsync(
+    () => precacheImage(
+      MemoryImage(_onePixelPng),
+      tester.element(find.byType(EBeforeAfterImageCompare)),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
 
 Widget _compare({
   ValueChanged<EBeforeAfterCompareMode>? onModeChanged,
@@ -38,7 +110,8 @@ Widget _compare({
 void main() {
   testWidgets('mode toggle switches between fade and divider', (tester) async {
     EBeforeAfterCompareMode? switchedTo;
-    await tester.pumpWidget(
+    await _pumpCompare(
+      tester,
       _compare(onModeChanged: (mode) => switchedTo = mode),
     );
     expect(find.byKey(_dividerHandle), findsNothing);
@@ -55,7 +128,8 @@ void main() {
   });
 
   testWidgets('each mode keeps its own slider value', (tester) async {
-    await tester.pumpWidget(
+    await _pumpCompare(
+      tester,
       _compare(initialFadeAmount: 0.4, initialDividerPosition: 0.7),
     );
     expect(tester.widget<Slider>(find.byType(Slider)).value, 0.4);
@@ -69,7 +143,10 @@ void main() {
     tester,
   ) async {
     final dividerPositions = <double>[];
-    await tester.pumpWidget(_compare(onDividerChanged: dividerPositions.add));
+    await _pumpCompare(
+      tester,
+      _compare(onDividerChanged: dividerPositions.add),
+    );
     await tester.tap(find.byTooltip('Divider'));
     await tester.pumpAndSettle();
 
@@ -77,7 +154,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(dividerPositions, isNotEmpty);
     expect(dividerPositions.last, greaterThan(0.5));
-    expect(tester.widget<Slider>(find.byType(Slider)).value, dividerPositions.last);
+    expect(
+      tester.widget<Slider>(find.byType(Slider)).value,
+      dividerPositions.last,
+    );
 
     await tester.drag(find.byKey(_dividerHandle), const Offset(-400, 0));
     await tester.pumpAndSettle();

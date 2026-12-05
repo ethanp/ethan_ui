@@ -12,6 +12,9 @@ class const ESidePanel({
   required final Widget child,
   final VoidCallback? onDismiss,
 
+  /// Shows a collapse-to-the-edge button before the close button.
+  final VoidCallback? onCollapse,
+
   /// When null, the panel sizes to its child's intrinsic width.
   final double? width,
 }) extends StatelessWidget {
@@ -47,6 +50,14 @@ class const ESidePanel({
       child: Row(
         children: [
           Expanded(child: Text(title, style: EText.sectionTitle)),
+          if (onCollapse != null)
+            IconButton(
+              icon: const Icon(Icons.chevron_right_rounded, size: 20),
+              color: EColors.textMuted,
+              visualDensity: VisualDensity.compact,
+              tooltip: 'Collapse $title',
+              onPressed: onCollapse,
+            ),
           if (onDismiss != null)
             IconButton(
               icon: const Icon(Icons.close_rounded, size: 18),

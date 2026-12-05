@@ -18,9 +18,20 @@ class const EPullToRefresh({
   State<EPullToRefresh> createState() => _EPullToRefreshState();
 }
 
+/// Material's own indicator arms at a sixth of the viewport, which is a long
+/// reach on a tall gallery grid. Half of that is enough to mean it. The ring
+/// completes at this same distance, so it and the armed check read it together.
+const double _armedPullViewportFraction = 1 / 12;
+
 class _EPullToRefreshState() extends State<EPullToRefresh> {
   final ValueNotifier<double> _pullExtent = ValueNotifier(0.0);
-  RefreshIndicatorStatus? _status;
+  final GlobalKey<RefreshIndicatorState> _refreshIndicatorKey = GlobalKey();
+  RefreshIndicatorStatus? _refreshStatus;
+  bool _armed = false;
+
+  bool get _isRefreshing =>
+      _refreshStatus == RefreshIndicatorStatus.snap ||
+      _refreshStatus == RefreshIndicatorStatus.refresh;
 
   @override
   void dispose() {
@@ -31,10 +42,13 @@ class _EPullToRefreshState() extends State<EPullToRefresh> {
   @override
   Widget build(BuildContext context) => Stack(
     children: [
+      // The indicator only runs the refresh and reports its status. Arming is
+      // decided here (see [_trackPull]), so it never reacts to scrolling itself.
       RefreshIndicator.noSpinner(
+        key: _refreshIndicatorKey,
         onRefresh: widget.onRefresh,
-        onStatusChange: _updateStatus,
-        notificationPredicate: _isRefreshScroll,
+        onStatusChange: _updateRefreshStatus,
+        notificationPredicate: (notification) => false,
         child: NotificationListener<ScrollNotification>(
           onNotification: _trackPull,
           child: widget.child,
@@ -50,48 +64,31 @@ class _EPullToRefreshState() extends State<EPullToRefresh> {
       ValueListenableBuilder<double>(
         valueListenable: _pullExtent,
         builder: (context, pullExtent, _) {
-          final _RefreshCuePhase? phase = switch (_status) {
-            RefreshIndicatorStatus.drag when pullExtent > 0 =>
-              _RefreshCuePhase.pulling,
-            RefreshIndicatorStatus.armed when pullExtent > 0 =>
-              _RefreshCuePhase.armed,
-            RefreshIndicatorStatus.snap ||
-            RefreshIndicatorStatus.refresh => _RefreshCuePhase.refreshing,
-            _ => null,
-          };
+          if (!_isRefreshing && pullExtent <= 0) return const SizedBox.shrink();
 
-          if (phase == null) return const SizedBox.shrink();
           return _RefreshCue(
-            phase: phase,
+            phase: _isRefreshing
+                ? _RefreshCuePhase.refreshing
+                : _armed
+                ? _RefreshCuePhase.armed
+                : _RefreshCuePhase.pulling,
             pullExtent: pullExtent,
             viewportHeight: constraints.maxHeight,
           );
         },
       );
 
-  void _updateStatus(RefreshIndicatorStatus? status) {
-    if (status == RefreshIndicatorStatus.armed && _pullExtent.value > 0) {
-      unawaited(HapticFeedback.selectionClick());
-    }
-    setState(() => _status = status);
-  }
+  void _updateRefreshStatus(RefreshIndicatorStatus? status) =>
+      setState(() => _refreshStatus = status);
 
-  bool _isRefreshScroll(ScrollNotification notification) {
-    // Only a pull that was still armed at release can refresh during the bounce.
-    if (notification is ScrollUpdateNotification &&
-        (_status == RefreshIndicatorStatus.drag ||
-            (_status == RefreshIndicatorStatus.armed &&
-                _pullExtent.value == 0)) &&
-        notification.dragDetails == null) {
-      return false;
-    }
-    return defaultScrollNotificationPredicate(notification);
-  }
-
+  /// Arms while a finger holds the pull past [_armedPullViewportFraction], and
+  /// refreshes on the first notification after the finger lets go. That is the
+  /// first bounce-back update under bouncing physics and the scroll end under
+  /// clamping physics.
   bool _trackPull(ScrollNotification notification) {
     if (notification.depth != 0) return false;
 
-    _pullExtent.value = switch (notification) {
+    final double pullExtent = switch (notification) {
       ScrollUpdateNotification(:final dragDetails, :final metrics)
           when dragDetails != null =>
         math.max(0.0, metrics.minScrollExtent - metrics.pixels),
@@ -101,7 +98,35 @@ class _EPullToRefreshState() extends State<EPullToRefresh> {
       ScrollEndNotification() => 0.0,
       _ => _pullExtent.value,
     };
+
+    final bool fingerIsPulling = switch (notification) {
+      ScrollUpdateNotification(:final dragDetails) ||
+      OverscrollNotification(:final dragDetails) => dragDetails != null,
+      _ => false,
+    };
+    if (fingerIsPulling) {
+      _setArmed(
+        pullExtent >=
+            notification.metrics.viewportDimension *
+                _armedPullViewportFraction,
+      );
+    } else if (_armed &&
+        (notification is ScrollUpdateNotification ||
+            notification is OverscrollNotification ||
+            notification is ScrollEndNotification)) {
+      _armed = false;
+      unawaited(_refreshIndicatorKey.currentState!.show());
+    }
+
+    _pullExtent.value = pullExtent;
     return false;
+  }
+
+  void _setArmed(bool armed) {
+    if (armed == _armed) return;
+    if (armed && _isRefreshing) return;
+    _armed = armed;
+    if (armed) unawaited(HapticFeedback.selectionClick());
   }
 }
 
@@ -159,9 +184,10 @@ class const _RefreshCue({
   Widget _ring(BuildContext context) {
     final bool armed = phase == _RefreshCuePhase.armed;
     final bool refreshing = phase == _RefreshCuePhase.refreshing;
-    // Approximate Material's pull distance. The armed state alone completes the ring.
-    final double progress = (6 * pullExtent / math.max(1.0, viewportHeight))
-        .clamp(0.0, 0.95);
+    // The armed state alone completes the ring.
+    final double progress =
+        (pullExtent / math.max(1.0, viewportHeight * _armedPullViewportFraction))
+            .clamp(0.0, 0.95);
 
     return Container(
       width: _ringDiameter,

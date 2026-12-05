@@ -11,8 +11,8 @@ void main() {
     await tester.pumpWidget(_Gallery(onRefresh: () async => refreshCount++));
 
     final TestGesture pull = await tester.startGesture(const Offset(100, 100));
-    await pull.moveBy(const Offset(0, 60));
-    await pull.moveBy(const Offset(0, 25));
+    await pull.moveBy(const Offset(0, 30));
+    await pull.moveBy(const Offset(0, 5));
     await tester.pump();
     final ring = find.byType(CircularProgressIndicator);
     final double initialProgress = tester
@@ -22,7 +22,7 @@ void main() {
     expect(find.byIcon(Icons.arrow_downward_rounded), findsOneWidget);
     expect(find.text('Release to refresh'), findsNothing);
 
-    await pull.moveBy(const Offset(0, 20));
+    await pull.moveBy(const Offset(0, 5));
     await tester.pump();
     expect(
       tester.widget<CircularProgressIndicator>(ring).value,
@@ -85,12 +85,14 @@ void main() {
     );
 
     final TestGesture pull = await tester.startGesture(const Offset(100, 100));
-    await pull.moveBy(const Offset(0, 60));
-    await pull.moveBy(const Offset(0, 25));
+    // The 600-high test viewport arms at a pull of 50 (a twelfth of it). It used
+    // to arm at 100, which took about 155 of finger travel on iOS physics.
+    await pull.moveBy(const Offset(0, 30));
+    await pull.moveBy(const Offset(0, 5));
     await tester.pump();
     expect(haptics, isEmpty);
 
-    await pull.moveBy(const Offset(0, 240));
+    await pull.moveBy(const Offset(0, 40));
     await tester.pump();
     expect(find.byIcon(Icons.arrow_downward_rounded), findsNothing);
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
