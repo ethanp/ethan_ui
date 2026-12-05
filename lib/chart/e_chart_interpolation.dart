@@ -5,7 +5,7 @@ enum EChartInterpolation() {
   polyline,
   monotoneCubic,
 
-  /// One sample per pixel of increasing X — same as spend_trends pace lines.
+  /// One sample per pixel of increasing X — same as finances pace lines.
   alongIncreasingX;
 
   Path pathThrough(List<Offset> offsets) {

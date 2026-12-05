@@ -36,6 +36,42 @@ void main() {
     expect(_plateColor(tester), Colors.transparent);
   });
 
+  testWidgets('tapping outside calls onDismissed; hide does not', (
+    tester,
+  ) async {
+    int dismissals = 0;
+    final EPopoverController controller = EPopoverController();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ETheme.material3Dark,
+        home: Scaffold(
+          body: EPopover(
+            controller: controller,
+            width: 180,
+            onDismissed: () => dismissals++,
+            trigger: (_, toggle) =>
+                IconButton(onPressed: toggle, icon: const Icon(Icons.sort)),
+            panel: const Text('Sort by'),
+          ),
+        ),
+      ),
+    );
+
+    controller.show();
+    await tester.pump();
+    controller.hide();
+    await tester.pump();
+    expect(dismissals, 0);
+
+    controller.show();
+    await tester.pump();
+    await tester.tapAt(const Offset(400, 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sort by'), findsNothing);
+    expect(dismissals, 1);
+  });
+
   testWidgets('wide panel shifts onto the screen', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;

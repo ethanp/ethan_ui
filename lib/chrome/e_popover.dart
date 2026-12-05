@@ -16,6 +16,9 @@ abstract final class _PopoverChrome() {
 /// [trigger] receives whether the panel is open, and a toggle. While the
 /// panel is open, the trigger is wrapped in the active fill. Set
 /// [triggerPaintsActive] when the trigger paints that state itself.
+///
+/// Tapping outside the panel hides it, then calls [onDismissed]. Hiding
+/// through [EPopoverController.hide] or the trigger's toggle does not.
 class const EPopover({
   super.key,
   final EPopoverController? controller,
@@ -23,6 +26,7 @@ class const EPopover({
   required final double width,
   required final Widget panel,
   final bool triggerPaintsActive = false,
+  final VoidCallback? onDismissed,
 }) extends StatefulWidget {
   @override
   State<EPopover> createState() => _EPopoverState();
@@ -82,6 +86,11 @@ class _EPopoverState() extends State<EPopover> {
     setState(() {});
   }
 
+  void _dismissByTappingOutside() {
+    _hide();
+    widget.onDismissed?.call();
+  }
+
   void _toggle() {
     if (_portal.isShowing) {
       _hide();
@@ -99,7 +108,7 @@ class _EPopoverState() extends State<EPopover> {
       overlayChildBuilder: (context, info) => _EPopoverOverlay(
         info: info,
         width: widget.width,
-        onDismiss: _hide,
+        onDismiss: _dismissByTappingOutside,
         panel: widget.panel,
       ),
       child: widget.triggerPaintsActive

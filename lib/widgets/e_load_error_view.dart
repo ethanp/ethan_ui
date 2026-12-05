@@ -9,10 +9,13 @@ import '../theme/e_text.dart';
 ///
 /// Logs [error] with [stackTrace] once per distinct error, under
 /// [screenName], so it reaches the app log and `flutter run` output.
+///
+/// With [onRetry], a Retry button under the message tries the load again.
 class const ELoadErrorView({
   required final String screenName,
   required final Object error,
   final StackTrace? stackTrace,
+  final VoidCallback? onRetry,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -45,10 +48,22 @@ class _ELoadErrorViewState() extends State<ELoadErrorView> {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(ELayout.spaceLg),
-        child: SelectableText(
-          '${widget.screenName} failed to load\n${widget.error}',
-          textAlign: TextAlign.center,
-          style: EText.body.medium.copyWith(color: EColors.danger),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SelectableText(
+              '${widget.screenName} failed to load\n${widget.error}',
+              textAlign: TextAlign.center,
+              style: EText.body.medium.copyWith(color: EColors.danger),
+            ),
+            if (widget.onRetry != null) ...[
+              ELayout.vSpace.lg,
+              FilledButton(
+                onPressed: widget.onRetry,
+                child: const Text('Retry'),
+              ),
+            ],
+          ],
         ),
       ),
     );

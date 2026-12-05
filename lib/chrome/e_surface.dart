@@ -36,6 +36,11 @@ class const ESurface({
   final bool attention = false,
   final VoidCallback? onActivated,
   final BorderRadius? borderRadius,
+
+  /// Whether a non-tappable [ESurfaceKind.panel] lets its text be selected and
+  /// copied. Pass false when [child] already provides its own selection
+  /// (a log view) or is a chart/canvas.
+  final bool selectable = true,
 }) extends StatelessWidget {
   static const borderWidth = 1.0;
 
@@ -56,9 +61,13 @@ class const ESurface({
           ESurfaceKind.tinted => ELayout.radiusSm,
         });
 
+    final Widget selectableChild =
+        kind == ESurfaceKind.panel && onActivated == null && selectable
+        ? SelectionArea(child: child)
+        : child;
     final content = padding == null
-        ? child
-        : Padding(padding: padding!, child: child);
+        ? selectableChild
+        : Padding(padding: padding!, child: selectableChild);
     final decoration = _surfaceDecoration(radius);
     final Widget layeredContent = _withDitheredGradients(radius, content);
 

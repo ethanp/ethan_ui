@@ -14,7 +14,7 @@ import 'package:flutter/widgets.dart';
 /// RenderFlex overflowed 17 px at the bottom
 ///   space: 77 px high available, 94 px needed
 ///   widgets: Column ← DecoratedBox ← Padding ← EAppHeader
-///   source: EAppHeader (spend_trends/lib/ui/e_app_header.dart:43:12)
+///   source: EAppHeader (finances/lib/ui/e_app_header.dart:43:12)
 /// ```
 class FlutterErrorReport(final FlutterErrorDetails details) {
   static final _overflowSummaryPattern = RegExp(
@@ -25,7 +25,7 @@ class FlutterErrorReport(final FlutterErrorDetails details) {
   /// rest only repeats framework scaffolding.
   static const _nearestWidgetCount = 4;
 
-  /// `Row:file:///Users/x/Active/Flutter/spend_trends/lib/a.dart:43:12`.
+  /// `Row:file:///Users/x/Active/Flutter/finances/lib/a.dart:43:12`.
   static final _widgetSourcePattern = RegExp(
     r'^\s*(\w+):(?:file://)?(?:.*/Flutter/)?(\S+?)\.?$',
     multiLine: true,
@@ -96,7 +96,7 @@ class FlutterErrorReport(final FlutterErrorDetails details) {
     return '  widgets: ${widgetNames.take(_nearestWidgetCount).join(' ← ')}';
   }
 
-  /// `source: Row (spend_trends/lib/x.dart:43:12)` for the widget Flutter
+  /// `source: Row (finances/lib/x.dart:43:12)` for the widget Flutter
   /// names after `The relevant error-causing widget was:`. Null when the app
   /// was not launched with widget creation locations (release builds, tests).
   String? _errorCausingWidgetSourceLine(List<DiagnosticsNode> diagnostics) {
@@ -143,7 +143,7 @@ class FlutterErrorReport(final FlutterErrorDetails details) {
         .toList();
   }
 
-  /// `  at: SpendPaceCard.build (package:spend_trends/ui/x.dart:88:14)` for the
+  /// `  at: SpendPaceCard.build (package:finances/ui/x.dart:88:14)` for the
   /// first few stack frames in app or shared-package code, skipping the
   /// Flutter SDK and Dart core frames that sit between the throw and the app.
   List<String> get _nearestAppStackFrames {
