@@ -12,11 +12,17 @@ class const ESidePanel({
   required final Widget child,
   final VoidCallback? onDismiss,
 
-  /// Shows a collapse-to-the-edge button before the close button.
-  final VoidCallback? onCollapse,
+  /// Shows a fold button before the close button: the host shrinks the
+  /// panel to its title bar.
+  final VoidCallback? onFold,
 
   /// When null, the panel sizes to its child's intrinsic width.
   final double? width,
+
+  /// Takes only the height its header and [child] need, up to the incoming
+  /// maximum, instead of all of it. [child] must size itself (a
+  /// shrink-wrapped list).
+  final bool heightFitsContent = false,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -24,10 +30,14 @@ class const ESidePanel({
       kind: ESurfaceKind.panel,
       borderRadius: BorderRadius.zero,
       child: Column(
+        mainAxisSize: heightFitsContent ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _titledRailHeader(),
-          Expanded(child: child),
+          if (heightFitsContent)
+            Flexible(child: child)
+          else
+            Expanded(child: child),
         ],
       ),
     );
@@ -50,13 +60,13 @@ class const ESidePanel({
       child: Row(
         children: [
           Expanded(child: Text(title, style: EText.sectionTitle)),
-          if (onCollapse != null)
+          if (onFold != null)
             IconButton(
-              icon: const Icon(Icons.chevron_right_rounded, size: 20),
+              icon: const Icon(Icons.expand_less_rounded, size: 20),
               color: EColors.textMuted,
               visualDensity: VisualDensity.compact,
-              tooltip: 'Collapse $title',
-              onPressed: onCollapse,
+              tooltip: 'Fold $title',
+              onPressed: onFold,
             ),
           if (onDismiss != null)
             IconButton(

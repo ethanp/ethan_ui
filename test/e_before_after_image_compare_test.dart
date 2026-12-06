@@ -129,8 +129,8 @@ void main() {
       expect(find.byKey(_dividerHandle), findsNothing);
       expect(find.byType(Slider), findsNothing);
       expect(find.byType(Image), findsNWidgets(2));
-      expect(find.text('Old'), findsOneWidget);
-      expect(find.text('New'), findsOneWidget);
+      expect(find.text('OLD'), findsOneWidget);
+      expect(find.text('NEW'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Fade'));
       await tester.pumpAndSettle();
@@ -147,7 +147,10 @@ void main() {
 
     await tester.tap(find.byTooltip('Divider'));
     await tester.pumpAndSettle();
-    expect(tester.widget<Slider>(find.byType(Slider)).value, 0.7);
+    expect(
+      tester.widget<Slider>(find.byType(Slider)).value,
+      closeTo(0.3, 0.001),
+    );
   });
 
   testWidgets('dragging the divider changes the revealed fraction', (
@@ -167,7 +170,7 @@ void main() {
     expect(dividerPositions.last, greaterThan(0.5));
     expect(
       tester.widget<Slider>(find.byType(Slider)).value,
-      dividerPositions.last,
+      closeTo(1 - dividerPositions.last, 0.001),
     );
 
     await tester.drag(find.byKey(_dividerHandle), const Offset(-400, 0));

@@ -181,8 +181,7 @@ void main() {
 class const _Gallery({
   required final RefreshCallback onRefresh,
   final TargetPlatform platform = TargetPlatform.iOS,
-})
-    extends StatelessWidget {
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     theme: ThemeData(platform: platform),

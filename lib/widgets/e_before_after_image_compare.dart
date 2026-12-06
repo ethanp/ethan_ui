@@ -23,8 +23,9 @@ enum EBeforeAfterCompareMode({required final IconData icon}) {
 /// and [afterBytes] on its right, or by showing the old and new images side
 /// by side (no slider).
 ///
-/// The slider reads Old to New in both slider modes: its thumb is the fade
-/// amount, or the divider, with the old image on the thumb's left.
+/// The slider reads Old to New in both slider modes: its value is how much
+/// of the new image shows. In divider mode that is the mirror of the
+/// divider's own position (dragging the divider left raises it).
 ///
 /// Each slider mode remembers its own value while the widget lives. Fade
 /// amount 0 shows only the before image; divider position 0 shows only the
@@ -219,7 +220,7 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
   Widget _controls() {
     final sliderValue = _mode == EBeforeAfterCompareMode.fade
         ? _fadeAmount
-        : _dividerPosition;
+        : 1 - _dividerPosition;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: ELayout.spaceMd,
@@ -232,7 +233,7 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
           if (_mode == EBeforeAfterCompareMode.sideBySide)
             _sideBySideCaptions()
           else ...[
-            Text('Old', style: EText.caption),
+            _sideLabel('OLD'),
             Expanded(
               child: Slider(
                 value: sliderValue,
@@ -241,7 +242,7 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
                 onChangeEnd: _finishSliderChange,
               ),
             ),
-            Text('New', style: EText.caption),
+            _sideLabel('NEW'),
             SizedBox(
               width: 40,
               child: Text(
@@ -257,16 +258,24 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
     );
   }
 
+  Widget _sideLabel(String label) {
+    return Text(
+      label,
+      style: EText.label.small.copyWith(
+        color: EColors.textMuted,
+        fontSize: ELayout.typeSize(10),
+        letterSpacing: 0.8,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+  }
+
   Widget _sideBySideCaptions() {
     return Expanded(
       child: Row(
         children: [
-          Expanded(
-            child: Center(child: Text('Old', style: EText.caption)),
-          ),
-          Expanded(
-            child: Center(child: Text('New', style: EText.caption)),
-          ),
+          Expanded(child: Center(child: _sideLabel('OLD'))),
+          Expanded(child: Center(child: _sideLabel('NEW'))),
         ],
       ),
     );
@@ -295,7 +304,7 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
       widget.onFadeChanged?.call(value);
       return;
     }
-    _setDividerPosition(value);
+    _setDividerPosition(1 - value);
   }
 
   void _setDividerPosition(double position) {
@@ -308,7 +317,7 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
       widget.onFadeChangeEnd?.call(value);
       return;
     }
-    widget.onDividerChangeEnd?.call(value);
+    widget.onDividerChangeEnd?.call(1 - value);
   }
 }
 
