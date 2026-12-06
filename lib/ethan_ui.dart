@@ -11,6 +11,7 @@ export 'chart/e_chart_glaze.dart';
 export 'chart/e_chart_legend.dart';
 export 'chart/e_chart_annotation.dart';
 export 'chart/e_chart_chrome.dart';
+export 'chart/e_chart_date_focus.dart';
 export 'chart/e_chart_hit_test.dart';
 export 'chart/e_chart_interpolation.dart';
 export 'chart/e_chart_plot.dart';

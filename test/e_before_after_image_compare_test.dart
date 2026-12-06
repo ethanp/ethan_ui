@@ -108,24 +108,35 @@ Widget _compare({
 }
 
 void main() {
-  testWidgets('mode toggle switches between fade and divider', (tester) async {
-    EBeforeAfterCompareMode? switchedTo;
-    await _pumpCompare(
-      tester,
-      _compare(onModeChanged: (mode) => switchedTo = mode),
-    );
-    expect(find.byKey(_dividerHandle), findsNothing);
+  testWidgets(
+    'mode toggle cycles fade, divider, then old and new side by side',
+    (tester) async {
+      EBeforeAfterCompareMode? switchedTo;
+      await _pumpCompare(
+        tester,
+        _compare(onModeChanged: (mode) => switchedTo = mode),
+      );
+      expect(find.byKey(_dividerHandle), findsNothing);
 
-    await tester.tap(find.byTooltip('Divider'));
-    await tester.pumpAndSettle();
-    expect(switchedTo, EBeforeAfterCompareMode.divider);
-    expect(find.byKey(_dividerHandle), findsOneWidget);
+      await tester.tap(find.byTooltip('Divider'));
+      await tester.pumpAndSettle();
+      expect(switchedTo, EBeforeAfterCompareMode.divider);
+      expect(find.byKey(_dividerHandle), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Fade'));
-    await tester.pumpAndSettle();
-    expect(switchedTo, EBeforeAfterCompareMode.fade);
-    expect(find.byKey(_dividerHandle), findsNothing);
-  });
+      await tester.tap(find.byTooltip('Side By Side'));
+      await tester.pumpAndSettle();
+      expect(switchedTo, EBeforeAfterCompareMode.sideBySide);
+      expect(find.byKey(_dividerHandle), findsNothing);
+      expect(find.byType(Slider), findsNothing);
+      expect(find.byType(Image), findsNWidgets(2));
+      expect(find.text('Old'), findsOneWidget);
+      expect(find.text('New'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Fade'));
+      await tester.pumpAndSettle();
+      expect(switchedTo, EBeforeAfterCompareMode.fade);
+    },
+  );
 
   testWidgets('each mode keeps its own slider value', (tester) async {
     await _pumpCompare(

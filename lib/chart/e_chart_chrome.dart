@@ -62,20 +62,29 @@ class const EChartChrome(
     }
   }
 
+  /// Date ticks and their captions. A caption that would run into one already
+  /// placed is left off, nearest the plot's date focus first, so a focused plot
+  /// that squeezes far dates together drops the far captions, not the near ones.
   void paintDateTicks(Canvas canvas) {
     final tickPaint = Paint()
       ..color = EChartAxis.plotEdge
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round;
     const tickLength = 5.0;
+    const minGapBetweenCaptions = 6.0;
 
-    for (final date in plot.dateScale.tickDays) {
-      final tickX = plot.xForDate(date);
-      canvas.drawLine(
-        Offset(tickX, plot.bottom),
-        Offset(tickX, plot.bottom + tickLength),
-        tickPaint,
+    final focusX = plot.dateFocus == null
+        ? plot.left
+        : plot.xForDate(plot.dateFocus!.date);
+    final tickDaysNearestFocusFirst = [...plot.dateScale.tickDays]
+      ..sort(
+        (first, second) => (plot.xForDate(first) - focusX).abs().compareTo(
+          (plot.xForDate(second) - focusX).abs(),
+        ),
       );
+    final placedCaptionSpans = <Rect>[];
+    for (final date in tickDaysNearestFocusFirst) {
+      final tickX = plot.xForDate(date);
       final textPainter = TextPainter(
         text: TextSpan(
           text: plot.dateScale.caption(date),
@@ -86,6 +95,19 @@ class const EChartChrome(
       final labelX = (tickX - textPainter.width / 2).clamp(
         plot.left - 4,
         plot.right - textPainter.width + 4,
+      );
+      final captionSpan = Rect.fromLTWH(
+        labelX - minGapBetweenCaptions / 2,
+        0,
+        textPainter.width + minGapBetweenCaptions,
+        1,
+      );
+      if (placedCaptionSpans.any(captionSpan.overlaps)) continue;
+      placedCaptionSpans.add(captionSpan);
+      canvas.drawLine(
+        Offset(tickX, plot.bottom),
+        Offset(tickX, plot.bottom + tickLength),
+        tickPaint,
       );
       textPainter.paint(canvas, Offset(labelX, plot.bottom + tickLength + 3));
     }

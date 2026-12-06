@@ -10,18 +10,23 @@ import '../theme/e_text.dart';
 
 enum EBeforeAfterCompareMode({required final IconData icon}) {
   fade(icon: Icons.opacity),
-  divider(icon: Icons.vertical_split);
+  divider(icon: Icons.vertical_split),
+  sideBySide(icon: Icons.view_column_outlined);
 
   String get label => nameAsCapitalizedWords;
 
   EBeforeAfterCompareMode get next => values[(index + 1) % values.length];
 }
 
-/// Compares two PNG/JPEG images either by fading [afterBytes] in over
-/// [beforeBytes] or by dragging a divider that has [beforeBytes] on its left
-/// and [afterBytes] on its right.
+/// Compares two PNG/JPEG images by fading [afterBytes] in over
+/// [beforeBytes], by dragging a divider that has [beforeBytes] on its left
+/// and [afterBytes] on its right, or by showing the old and new images side
+/// by side (no slider).
 ///
-/// Each mode remembers its own slider value while the widget lives. Fade
+/// The slider reads Old to New in both slider modes: its thumb is the fade
+/// amount, or the divider, with the old image on the thumb's left.
+///
+/// Each slider mode remembers its own value while the widget lives. Fade
 /// amount 0 shows only the before image; divider position 0 shows only the
 /// after image. The mode toggle is replaced by a static icon when [canSwitchMode] is false.
 /// Callbacks ending in `Changed` fire continuously while dragging; `ChangeEnd`
@@ -85,9 +90,11 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
   }
 
   Widget _stage() {
-    final imageStack = _mode == EBeforeAfterCompareMode.fade
-        ? _fadedImages()
-        : _dividedImages();
+    final imageStack = switch (_mode) {
+      EBeforeAfterCompareMode.fade => _fadedImages(),
+      EBeforeAfterCompareMode.divider => _dividedImages(),
+      EBeforeAfterCompareMode.sideBySide => _imagesSideBySide(),
+    };
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -118,6 +125,18 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
       children: [
         Image.memory(widget.beforeBytes, filterQuality: FilterQuality.high),
         Opacity(opacity: _fadeAmount, child: _afterImage()),
+      ],
+    );
+  }
+
+  Widget _imagesSideBySide() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Image.memory(widget.beforeBytes, filterQuality: FilterQuality.high),
+        const SizedBox(width: ELayout.spaceMd),
+        _afterImage(),
       ],
     );
   }
@@ -210,23 +229,44 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
         children: [
           _modeControl(),
           ...widget.controlsBeforeSlider,
-          Expanded(
-            child: Slider(
-              value: sliderValue,
-              activeColor: EColors.accent,
-              onChanged: _setSliderValue,
-              onChangeEnd: _finishSliderChange,
+          if (_mode == EBeforeAfterCompareMode.sideBySide)
+            _sideBySideCaptions()
+          else ...[
+            Text('Old', style: EText.caption),
+            Expanded(
+              child: Slider(
+                value: sliderValue,
+                activeColor: EColors.accent,
+                onChanged: _setSliderValue,
+                onChangeEnd: _finishSliderChange,
+              ),
             ),
-          ),
-          SizedBox(
-            width: 40,
-            child: Text(
-              '${(sliderValue * 100).round()}%',
-              style: EText.caption,
-              textAlign: TextAlign.right,
+            Text('New', style: EText.caption),
+            SizedBox(
+              width: 40,
+              child: Text(
+                '${(sliderValue * 100).round()}%',
+                style: EText.caption,
+                textAlign: TextAlign.right,
+              ),
             ),
-          ),
+          ],
           ...widget.controlsAfterSlider,
+        ],
+      ),
+    );
+  }
+
+  Widget _sideBySideCaptions() {
+    return Expanded(
+      child: Row(
+        children: [
+          Expanded(
+            child: Center(child: Text('Old', style: EText.caption)),
+          ),
+          Expanded(
+            child: Center(child: Text('New', style: EText.caption)),
+          ),
         ],
       ),
     );

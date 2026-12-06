@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 
 import '../theme/e_chart_date_scale.dart';
+import 'e_chart_date_focus.dart';
 import 'e_chart_value_scale.dart';
 
 /// The rectangle where dates run left-to-right and values run up.
@@ -15,6 +16,7 @@ class EChartPlot({
   final double rightPadding = 8,
   final double topPadding = 8,
   final double bottomPadding = 22,
+  final EChartDateFocus? dateFocus,
 }) {
   this {
     left = leftPadding;
@@ -36,17 +38,33 @@ class EChartPlot({
   late final double _dateRangeSeconds;
   late final EChartDateScale dateScale;
 
+  /// Where [date] falls along the plot's width. Evenly by time unless a
+  /// [dateFocus] spreads the dates around its own date wider than the rest.
   double xForDate(DateTime date) {
     if (_dateRangeSeconds == 0) return left + width / 2;
+    final focus = dateFocus;
+    if (focus == null) {
+      return left +
+          (date.difference(start).inSeconds / _dateRangeSeconds) * width;
+    }
+    final double warpedStart = focus.warpedDistanceTo(start);
+    final double warpedSpan = focus.warpedDistanceTo(end) - warpedStart;
     return left +
-        (date.difference(start).inSeconds / _dateRangeSeconds) * width;
+        ((focus.warpedDistanceTo(date) - warpedStart) / warpedSpan) * width;
   }
 
   DateTime dateForX(double x) {
     if (width == 0) return start;
     final fraction = ((x - left) / width).clamp(0.0, 1.0);
-    final seconds = (fraction * _dateRangeSeconds).round();
-    return start.add(Duration(seconds: seconds));
+    final focus = dateFocus;
+    if (focus == null) {
+      return start.add(
+        Duration(seconds: (fraction * _dateRangeSeconds).round()),
+      );
+    }
+    final double warpedStart = focus.warpedDistanceTo(start);
+    final double warpedSpan = focus.warpedDistanceTo(end) - warpedStart;
+    return focus.dateAtWarpedDistance(warpedStart + fraction * warpedSpan);
   }
 
   double yForValue(double value) {

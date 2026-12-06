@@ -74,9 +74,7 @@ class const _EmptyStateIcon({required final IconData icon})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return _AccentWashBadge(
-      child: Icon(icon, size: 48, color: EColors.accent),
-    );
+    return _AccentWashBadge(child: Icon(icon, size: 48, color: EColors.accent));
   }
 }
 

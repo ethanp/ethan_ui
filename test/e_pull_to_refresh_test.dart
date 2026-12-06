@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -117,13 +118,74 @@ void main() {
     await tester.pumpAndSettle();
     expect(ring, findsNothing);
   });
+
+  testWidgets('A trackpad pull past the threshold refreshes on release', (
+    tester,
+  ) async {
+    int refreshCount = 0;
+    await tester.pumpWidget(
+      _Gallery(
+        platform: TargetPlatform.macOS,
+        onRefresh: () async => refreshCount++,
+      ),
+    );
+
+    final TestGesture pull = await tester.createGesture(
+      kind: PointerDeviceKind.trackpad,
+    );
+    await pull.panZoomStart(const Offset(100, 100));
+    await pull.panZoomUpdate(const Offset(100, 100), pan: const Offset(0, 40));
+    await pull.panZoomUpdate(const Offset(100, 100), pan: const Offset(0, 160));
+    await tester.pump();
+    expect(find.text('Release to refresh'), findsOneWidget);
+
+    await pull.panZoomEnd();
+    await tester.pumpAndSettle();
+    expect(refreshCount, 1);
+  });
+
+  testWidgets('Command-R refreshes once, and not while refreshing', (
+    tester,
+  ) async {
+    final refresh = Completer<void>();
+    int refreshCount = 0;
+    await tester.pumpWidget(
+      _Gallery(
+        platform: TargetPlatform.macOS,
+        onRefresh: () {
+          refreshCount++;
+          return refresh.future;
+        },
+      ),
+    );
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(refreshCount, 1);
+    expect(find.text('Refreshing…'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
+    await tester.pump();
+    expect(refreshCount, 1);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+
+    refresh.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
 }
 
-class const _Gallery({required final RefreshCallback onRefresh})
+class const _Gallery({
+  required final RefreshCallback onRefresh,
+  final TargetPlatform platform = TargetPlatform.iOS,
+})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
-    theme: ThemeData(platform: TargetPlatform.iOS),
+    theme: ThemeData(platform: platform),
     home: Scaffold(
       body: EPullToRefresh(
         onRefresh: onRefresh,

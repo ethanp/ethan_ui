@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'e_chart_annotation.dart';
 import 'e_chart_bars_paint.dart';
 import 'e_chart_chrome.dart';
+import 'e_chart_date_focus.dart';
 import 'e_chart_hit_test.dart';
 import 'e_chart_lines_paint.dart';
 import 'e_chart_plot.dart';
@@ -26,6 +27,7 @@ class const EChart<T extends Object>({
   final double topPadding = 8,
   final double bottomPadding = 22,
   final bool paintsValueTicks = true,
+  final EChartDateFocus? dateFocus,
 }) extends StatefulWidget {
   @override
   State<EChart<T>> createState() => _EChartState<T>();
@@ -47,6 +49,7 @@ class _EChartState<T extends Object>() extends State<EChart<T>> {
           rightPadding: widget.rightPadding,
           topPadding: widget.topPadding,
           bottomPadding: widget.bottomPadding,
+          dateFocus: widget.dateFocus,
         );
         return MouseRegion(
           onHover: (event) => _hover(event.localPosition, plot),

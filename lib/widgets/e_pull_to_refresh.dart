@@ -10,6 +10,8 @@ import '../theme/e_text.dart';
 /// Pull-down-to-refresh for a scrollable [child]: a ring that fills while
 /// pulling, a check once the pull is far enough to refresh on release, then a
 /// spinner until [onRefresh] completes. Ticks a selection haptic when armed.
+/// ⌘R refreshes too while this is on the current route, for desktop keyboards
+/// and mice that cannot pull.
 class const EPullToRefresh({
   required final RefreshCallback onRefresh,
   required final Widget child,
@@ -34,7 +36,14 @@ class _EPullToRefreshState() extends State<EPullToRefresh> {
       _refreshStatus == RefreshIndicatorStatus.refresh;
 
   @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_refreshOnCommandR);
+  }
+
+  @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_refreshOnCommandR);
     _pullExtent.dispose();
     super.dispose();
   }
@@ -78,6 +87,20 @@ class _EPullToRefreshState() extends State<EPullToRefresh> {
         },
       );
 
+  /// Screens beneath the current route stay mounted, so only the current
+  /// route answers; otherwise one ⌘R would refresh every screen in the stack.
+  bool _refreshOnCommandR(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.keyR ||
+        !HardwareKeyboard.instance.isMetaPressed ||
+        _isRefreshing ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return false;
+    }
+    unawaited(_refreshIndicatorKey.currentState!.show());
+    return true;
+  }
+
   void _updateRefreshStatus(RefreshIndicatorStatus? status) =>
       setState(() => _refreshStatus = status);
 
@@ -107,8 +130,7 @@ class _EPullToRefreshState() extends State<EPullToRefresh> {
     if (fingerIsPulling) {
       _setArmed(
         pullExtent >=
-            notification.metrics.viewportDimension *
-                _armedPullViewportFraction,
+            notification.metrics.viewportDimension * _armedPullViewportFraction,
       );
     } else if (_armed &&
         (notification is ScrollUpdateNotification ||
@@ -186,7 +208,8 @@ class const _RefreshCue({
     final bool refreshing = phase == _RefreshCuePhase.refreshing;
     // The armed state alone completes the ring.
     final double progress =
-        (pullExtent / math.max(1.0, viewportHeight * _armedPullViewportFraction))
+        (pullExtent /
+                math.max(1.0, viewportHeight * _armedPullViewportFraction))
             .clamp(0.0, 0.95);
 
     return Container(

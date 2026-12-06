@@ -59,7 +59,10 @@ class const EDitheredDecoratedBox({
               ),
             ),
           ),
-          if (padding == null) child else Padding(padding: padding!, child: child),
+          if (padding == null)
+            child
+          else
+            Padding(padding: padding!, child: child),
         ],
       ),
     );
