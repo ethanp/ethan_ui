@@ -31,7 +31,7 @@ abstract final class ETheme() {
       scaffoldBackgroundColor: EColors.background,
       canvasColor: EColors.background,
       dividerColor: EColors.border,
-      splashFactory: InkSparkle.splashFactory,
+      splashFactory: InkRipple.splashFactory,
       textTheme: EText.textTheme,
       inputDecorationTheme: const InputDecorationTheme(
         filled: true,

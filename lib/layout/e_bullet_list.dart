@@ -16,6 +16,10 @@ class const EBulletList({
   required final List<String> bullets,
   final TextStyle? style,
   final Color bulletColor = EColors.textMuted,
+
+  /// False inside a swipe-to-dismiss or other drag target, where text
+  /// selection would compete with the drag.
+  final bool selectable = true,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -38,7 +42,9 @@ class const EBulletList({
           ),
       ],
     );
-    if (SelectionContainer.maybeOf(context) != null) return bulletColumn;
+    if (!selectable || SelectionContainer.maybeOf(context) != null) {
+      return bulletColumn;
+    }
     return SelectionArea(child: bulletColumn);
   }
 }

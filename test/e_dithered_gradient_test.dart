@@ -1,56 +1,109 @@
 import 'package:ethan_ui/ethan_ui.dart';
-import 'package:flutter/painting.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('dithered pixels average to the exact gradient and never step more than one level', () {
-    const width = 64;
-    const height = 1000;
-    final pixels = DitheredGradientJob.renderPixels(
-      DitheredGradientJob.of(
-        const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF000000), Color(0xFF0A0A0A)],
+  testWidgets(
+    'a gradient with more colors than the shader holds still paints',
+    (tester) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: SizedBox(
+            width: 50,
+            height: 50,
+            child: EDitheredGradient(
+              gradient: LinearGradient(
+                colors: [
+                  for (var level = 0; level < 9; level++)
+                    Color(0xFF000000 + level * 0x111111),
+                ],
+              ),
+            ),
+          ),
         ),
-        const Size(64, 1000),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  test('linear gradient is described in the rect\'s own pixels', () {
+    final uniforms = DitheredGradientUniforms.of(
+      const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF000000), Color(0xFF0A0A0A)],
       ),
+      const Size(64, 1000),
     );
 
-    for (final row in [100, 500, 900]) {
-      final double exactRedLevel = 10 * (row + 0.5) / height;
-      var rowTotal = 0;
-      for (var column = 0; column < width; column++) {
-        final int red = pixels[(row * width + column) * 4];
-        expect((red - exactRedLevel).abs(), lessThan(1));
-        rowTotal += red;
-      }
-      expect(rowTotal / width, closeTo(exactRedLevel, 0.4));
-    }
+    expect(uniforms.isRadial, isFalse);
+    expect([uniforms.startX, uniforms.startY], [32, 0]);
+    expect([uniforms.endX, uniforms.endY], [32, 1000]);
   });
 
-  test('radial gradients dither around their center', () {
-    final pixels = DitheredGradientJob.renderPixels(
-      DitheredGradientJob.of(
-        const RadialGradient(colors: [Color(0xFF0A0A0A), Color(0xFF000000)]),
-        const Size(100, 100),
-      ),
+  test(
+    'radial gradient grows from its center by a fraction of the short side',
+    () {
+      final uniforms = DitheredGradientUniforms.of(
+        const RadialGradient(
+          radius: 0.5,
+          colors: [Color(0xFF0A0A0A), Color(0xFF000000)],
+        ),
+        const Size(100, 200),
+      );
+
+      expect(uniforms.isRadial, isTrue);
+      expect([uniforms.startX, uniforms.startY], [50, 100]);
+      expect(uniforms.radius, 50);
+    },
+  );
+
+  test('colors and stops are padded by repeating the last color', () {
+    final uniforms = DitheredGradientUniforms.of(
+      const LinearGradient(colors: [Color(0xFF000000), Color(0xFFFFFFFF)]),
+      const Size(8, 8),
     );
 
-    final int centerRed = pixels[(50 * 100 + 50) * 4];
-    final int cornerRed = pixels[(1 * 100 + 1) * 4];
-    expect(centerRed, greaterThan(cornerRed));
+    expect(uniforms.colors, hasLength(DitheredGradientUniforms.maxColors));
+    expect(uniforms.colors.last, const Color(0xFFFFFFFF));
+    expect(uniforms.stops, [0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]);
   });
 
-  test('translucent colors come out premultiplied', () {
-    final pixels = DitheredGradientJob.renderPixels(
-      DitheredGradientJob.of(
-        const LinearGradient(colors: [Color(0x80FFFFFF), Color(0x80FFFFFF)]),
+  test('explicit stops are kept', () {
+    final uniforms = DitheredGradientUniforms.of(
+      const LinearGradient(
+        colors: [Color(0xFF111111), Color(0xFF222222), Color(0xFF333333)],
+        stops: [0.0, 0.42, 1.0],
+      ),
+      const Size(8, 8),
+    );
+
+    expect(uniforms.stops, [0.0, 0.42, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]);
+  });
+
+  test('more colors than the shader holds are rejected', () {
+    expect(
+      () => DitheredGradientUniforms.of(
+        LinearGradient(
+          colors: [
+            for (var level = 0; level < 9; level++)
+              Color(0xFF000000 + level * 0x111111),
+          ],
+        ),
         const Size(8, 8),
       ),
+      throwsArgumentError,
     );
+  });
 
-    expect(pixels[3], inInclusiveRange(127, 129));
-    expect(pixels[0], inInclusiveRange(127, 129));
+  test('sweep gradients are rejected', () {
+    expect(
+      () => DitheredGradientUniforms.of(
+        const SweepGradient(colors: [Color(0xFF000000), Color(0xFFFFFFFF)]),
+        const Size(8, 8),
+      ),
+      throwsArgumentError,
+    );
   });
 }

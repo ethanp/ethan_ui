@@ -9,7 +9,9 @@ import 'e_surface.dart';
 /// The card's text is selectable, and a selection stays inside the card: one
 /// [SelectionArea] above side-by-side cards would order their lines by
 /// position and let a drag jump into the neighbouring card. A card inside an
-/// existing selection scope joins it instead of nesting another.
+/// existing selection scope joins it instead of nesting another. A card with
+/// [onActivated] is not selectable: selection would claim the tap before the
+/// card's own tap handler.
 class const ECard({
   super.key,
   required final Widget child,
@@ -28,7 +30,9 @@ class const ECard({
       selectable: false,
       child: child,
     );
-    if (SelectionContainer.maybeOf(context) != null) return cardSurface;
+    if (onActivated != null || SelectionContainer.maybeOf(context) != null) {
+      return cardSurface;
+    }
     return SelectionArea(child: cardSurface);
   }
 }

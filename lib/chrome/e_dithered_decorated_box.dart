@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_dithered_gradient.dart';
@@ -10,6 +12,11 @@ import '../theme/e_dithered_gradient.dart';
 /// inside the border, clipped to the decoration's corner radius. Everything
 /// else on the decoration (border, shadow, flat color) paints as usual. A
 /// decoration without a gradient behaves like a plain [Container].
+///
+/// [Container] already insets its child by the border width, so the fill sits
+/// flush against the border's inner edge. Its corners follow that edge (the
+/// outer radius minus the border width), so no sliver of the flat color shows
+/// between the fill and a rounded border.
 ///
 /// Only a uniform [BorderRadius] and a [BoxShape.rectangle] decoration are
 /// supported. A flat color beneath fills the frame before the dithered image
@@ -51,12 +58,10 @@ class const EDitheredDecoratedBox({
       child: Stack(
         children: [
           Positioned.fill(
-            child: Padding(
-              padding: borderInsets,
-              child: ClipRRect(
-                borderRadius: radius ?? BorderRadius.zero,
-                child: EDitheredGradient(gradient: gradient),
-              ),
+            child: ClipRRect(
+              borderRadius:
+                  radius?.deflatedBy(borderInsets) ?? BorderRadius.zero,
+              child: EDitheredGradient(gradient: gradient),
             ),
           ),
           if (padding == null)
@@ -65,6 +70,24 @@ class const EDitheredDecoratedBox({
             Padding(padding: padding!, child: child),
         ],
       ),
+    );
+  }
+}
+
+extension on BorderRadius {
+  /// The radius of the inner edge of a border of width [borderInsets] drawn
+  /// along this radius.
+  BorderRadius deflatedBy(EdgeInsets borderInsets) {
+    Radius corner(Radius outer, double insetAcross, double insetDown) =>
+        Radius.elliptical(
+          math.max(0, outer.x - insetAcross),
+          math.max(0, outer.y - insetDown),
+        );
+    return BorderRadius.only(
+      topLeft: corner(topLeft, borderInsets.left, borderInsets.top),
+      topRight: corner(topRight, borderInsets.right, borderInsets.top),
+      bottomLeft: corner(bottomLeft, borderInsets.left, borderInsets.bottom),
+      bottomRight: corner(bottomRight, borderInsets.right, borderInsets.bottom),
     );
   }
 }
