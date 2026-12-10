@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'e_colors.dart';
+import 'e_dithered_gradient.dart';
 import 'e_input.dart';
 import 'e_layout.dart';
 import 'e_text.dart';
@@ -191,8 +192,12 @@ abstract final class ETheme() {
     GoogleFonts.ibmPlexMono();
   }
 
-  /// Widget tests use Ahem / empty icon glyphs unless these are registered.
-  static Future<void> loadFontsForWidgetTests() async {
+  /// Widget tests use Ahem / empty icon glyphs unless the fonts are
+  /// registered, and paint gradients plain (banded) unless the dither shader
+  /// is loaded: widgets load it in the background, which never completes
+  /// inside a widget test.
+  static Future<void> loadAssetsForWidgetTests() async {
+    await EDitheredGradient.loadShaderForWidgetTests();
     GoogleFonts.config.allowRuntimeFetching = false;
     final fontsDir = _materialFontsDir();
     if (fontsDir == null) return;

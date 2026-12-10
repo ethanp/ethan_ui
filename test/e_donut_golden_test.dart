@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// be judged by eye. Regenerate with `flutter test --update-goldens
 /// test/e_donut_golden_test.dart`.
 void main() {
-  setUpAll(ETheme.loadFontsForWidgetTests);
+  setUpAll(ETheme.loadAssetsForWidgetTests);
 
   const binLikeSlices = [
     EDonutSlice(value: 9, color: Color(0xFFD9AE58), label: 'Plums\n9%'),

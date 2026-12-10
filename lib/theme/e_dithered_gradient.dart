@@ -26,6 +26,11 @@ class const EDitheredGradient({
   required final Gradient gradient,
   final Widget? child,
 }) extends StatelessWidget {
+  /// Loads the shader program now, so a widget test paints the dithered
+  /// gradient from its first frame.
+  static Future<void> loadShaderForWidgetTests() =>
+      _DitheredGradientProgram.loadNow();
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
@@ -55,6 +60,12 @@ abstract final class _DitheredGradientProgram() {
     if (loaded.value != null || _isLoading) return;
     _isLoading = true;
     unawaited(_load());
+  }
+
+  static Future<void> loadNow() async {
+    if (loaded.value != null) return;
+    _isLoading = true;
+    await _load();
   }
 
   static Future<void> _load() async {
