@@ -17,6 +17,7 @@ class const EListRow({
   required final Widget trailing,
   final bool attention = false,
   final VoidCallback? onActivated,
+  final VoidCallback? onDoubleActivated,
   final EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(14, 12, 14, 12),
 
   /// When set, pins [leading] to a fixed width (e.g. [ELayout.listRowLeadingWidth]).
@@ -29,6 +30,7 @@ class const EListRow({
       kind: ESurfaceKind.row,
       attention: attention,
       onActivated: onActivated,
+      onDoubleActivated: onDoubleActivated,
       padding: padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,

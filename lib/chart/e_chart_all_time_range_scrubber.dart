@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_chart_date_scale.dart';
 import '../theme/e_colors.dart';
+import 'e_chart_scrubber_date_axis.dart';
 import 'e_chart_visible_range.dart';
 import 'e_chart_visible_range_scrubber.dart';
 
@@ -38,6 +39,8 @@ class const EChartAllTimeRangeScrubber({
   final Color lineColor = EColors.chartMeasureGold,
   final Color? windowColor,
   final double height = 56,
+  final EChartScrubberDateSpacing dateSpacing =
+      EChartScrubberDateSpacing.evenlySpaced,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -54,17 +57,14 @@ class const EChartAllTimeRangeScrubber({
       fullEnd: fullEnd,
       visible: visible,
       onVisibleRangeChanged: onVisibleRangeChanged,
+      dateSpacing: dateSpacing,
       windowColor: windowColor ?? lineColor,
       height: height,
       semanticLabel:
           'Available ${EChartDateScale.daySpan(start: fullStart, end: fullEnd, rangeStart: fullStart, rangeEnd: fullEnd)}. '
           'Current ${EChartDateScale.daySpan(start: visible.start, end: visible.end, rangeStart: fullStart, rangeEnd: fullEnd)}.',
-      plot: _AllTimeRangePlot(
-        fullStart: fullStart,
-        fullEnd: fullEnd,
-        lines: drawnLines,
-        bars: bars,
-      ),
+      plotOnAxis: (dateAxis) =>
+          _AllTimeRangePlot(dateAxis: dateAxis, lines: drawnLines, bars: bars),
     );
   }
 
@@ -112,27 +112,20 @@ class const EChartAllTimeRangeScrubber({
 }
 
 class _AllTimeRangePlot({
-  required final DateTime fullStart,
-  required final DateTime fullEnd,
+  required final EChartScrubberDateAxis dateAxis,
   required final List<EChartAllTimeRangeLine> lines,
   required final List<EChartAllTimeRangeBar> bars,
 }) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0) return;
-    final axis = _MinimapDateAxis(start: fullStart, end: fullEnd);
     for (final line in lines) {
-      _paintLine(canvas, size, axis, line);
+      _paintLine(canvas, size, line);
     }
-    _paintBars(canvas, size, axis);
+    _paintBars(canvas, size);
   }
 
-  void _paintLine(
-    Canvas canvas,
-    Size size,
-    _MinimapDateAxis axis,
-    EChartAllTimeRangeLine line,
-  ) {
+  void _paintLine(Canvas canvas, Size size, EChartAllTimeRangeLine line) {
     if (line.samples.length < 2) return;
     var peak = 0.0;
     for (final sample in line.samples) {
@@ -143,7 +136,7 @@ class _AllTimeRangePlot({
     final path = Path();
     for (var index = 0; index < line.samples.length; index++) {
       final sample = line.samples[index];
-      final x = axis.xAt(sample.date, size.width);
+      final x = dateAxis.xForDate(sample.date, size.width);
       final y = _yForValue(sample.value, peak, size.height);
       if (index == 0) {
         path.moveTo(x, y);
@@ -154,7 +147,7 @@ class _AllTimeRangePlot({
     canvas.drawPath(path, _stroke(line.color));
   }
 
-  void _paintBars(Canvas canvas, Size size, _MinimapDateAxis axis) {
+  void _paintBars(Canvas canvas, Size size) {
     var peak = 0.0;
     for (final bar in bars) {
       final total = _barTotal(bar);
@@ -166,12 +159,13 @@ class _AllTimeRangePlot({
       final total = _barTotal(bar);
       if (total <= 0) continue;
       final barHeight = total / peak * (size.height - 6);
-      final rect = axis.span(
-        start: bar.start,
-        end: bar.end,
-        width: size.width,
-        top: size.height - 3 - barHeight,
-        bottom: size.height - 3,
+      final double barLeft = dateAxis.xForDate(bar.start, size.width);
+      final double barSpanRight = dateAxis.xForDate(bar.end, size.width);
+      final rect = Rect.fromLTRB(
+        barLeft,
+        size.height - 3 - barHeight,
+        barSpanRight - barLeft > 1.5 ? barSpanRight - 0.5 : barLeft + 1,
+        size.height - 3,
       );
       var segmentTop = rect.bottom;
       for (final segment in bar.segments) {
@@ -214,8 +208,7 @@ class _AllTimeRangePlot({
 
   @override
   bool shouldRepaint(covariant _AllTimeRangePlot oldDelegate) {
-    if (oldDelegate.fullStart != fullStart ||
-        oldDelegate.fullEnd != fullEnd ||
+    if (oldDelegate.dateAxis != dateAxis ||
         oldDelegate.lines.length != lines.length ||
         oldDelegate.bars.length != bars.length) {
       return true;
@@ -232,35 +225,5 @@ class _AllTimeRangePlot({
       if (!identical(bars[index], oldDelegate.bars[index])) return true;
     }
     return false;
-  }
-}
-
-/// Runs once per plotted point, so it counts calendar days through a UTC day
-/// number instead of building a local `DateTime` (a time-zone lookup) per
-/// point. UTC days also keep a DST day from rounding down to the day before.
-class _MinimapDateAxis({required DateTime start, required DateTime end}) {
-  final int _startDayNumber = _calendarDayNumber(start);
-  final int _spanDays = _calendarDayNumber(end) - _calendarDayNumber(start);
-
-  double xAt(DateTime date, double width) {
-    if (_spanDays <= 0 || width <= 0) return 0;
-    return (_calendarDayNumber(date) - _startDayNumber) / _spanDays * width;
-  }
-
-  static int _calendarDayNumber(DateTime date) =>
-      DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/
-      Duration.millisecondsPerDay;
-
-  Rect span({
-    required DateTime start,
-    required DateTime end,
-    required double width,
-    required double top,
-    required double bottom,
-  }) {
-    final left = xAt(start, width);
-    final right = xAt(end, width);
-    final barRight = right - left > 1.5 ? right - 0.5 : left + 1;
-    return Rect.fromLTRB(left, top, barRight, bottom);
   }
 }

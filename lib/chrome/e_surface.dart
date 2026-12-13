@@ -35,6 +35,11 @@ class const ESurface({
   final Color? accent,
   final bool attention = false,
   final VoidCallback? onActivated,
+
+  /// Runs on a double tap. While set, a single tap's [onActivated] waits out
+  /// the double-tap window (about 300 ms) to be sure it is not the first half
+  /// of a double tap. Ignored when [onActivated] is null.
+  final VoidCallback? onDoubleActivated,
   final BorderRadius? borderRadius,
 
   /// Whether a non-tappable [ESurfaceKind.panel] lets its text be selected and
@@ -84,6 +89,7 @@ class const ESurface({
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onActivated,
+        onDoubleTap: onDoubleActivated,
         customBorder: roundedShape,
         splashColor: (accent ?? EColors.accentGlow).withValues(alpha: 0.16),
         highlightColor: (accent ?? EColors.accentGlow).withValues(alpha: 0.07),

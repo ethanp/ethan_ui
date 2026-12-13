@@ -15,6 +15,7 @@ export 'chart/e_chart_date_focus.dart';
 export 'chart/e_chart_hit_test.dart';
 export 'chart/e_chart_interpolation.dart';
 export 'chart/e_chart_plot.dart';
+export 'chart/e_chart_scrubber_date_axis.dart';
 export 'chart/e_chart_selected_point.dart';
 export 'chart/e_chart_series.dart';
 export 'chart/e_chart_value_scale.dart';

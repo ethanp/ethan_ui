@@ -177,7 +177,7 @@ class EChartDateScale({
   }) {
     final monthDay = '${date.month}/${date.day}';
     if (rangeStart.year == rangeEnd.year) return monthDay;
-    return '$monthDay/${date.year % 100}';
+    return '$monthDay/${(date.year % 100).toString().padLeft(2, '0')}';
   }
 
   static String daySpan({

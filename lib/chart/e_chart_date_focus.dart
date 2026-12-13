@@ -25,4 +25,34 @@ class const EChartDateFocus({
         nearSpan.inSeconds;
     return date.add(Duration(seconds: seconds.round()));
   }
+
+  /// The focus [fraction] (0 to 1) of the way from this one to [target]:
+  /// its date and its near span each move in a straight line.
+  EChartDateFocus movedToward(EChartDateFocus target, double fraction) {
+    return EChartDateFocus(
+      date: DateTime.fromMicrosecondsSinceEpoch(
+        (date.microsecondsSinceEpoch +
+                (target.date.microsecondsSinceEpoch -
+                        date.microsecondsSinceEpoch) *
+                    fraction)
+            .round(),
+      ),
+      nearSpan: Duration(
+        microseconds:
+            (nearSpan.inMicroseconds +
+                    (target.nearSpan.inMicroseconds - nearSpan.inMicroseconds) *
+                        fraction)
+                .round(),
+      ),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is EChartDateFocus &&
+      other.date == date &&
+      other.nearSpan == nearSpan;
+
+  @override
+  int get hashCode => Object.hash(date, nearSpan);
 }

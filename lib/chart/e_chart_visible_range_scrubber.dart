@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/e_chart_axis.dart';
 import '../theme/e_chart_date_scale.dart';
 import '../theme/e_colors.dart';
+import 'e_chart_date_focus.dart';
+import 'e_chart_scrubber_date_axis.dart';
 import 'e_chart_visible_range.dart';
 
 enum _RangeScrubberGrab() {
@@ -15,149 +17,227 @@ enum _RangeScrubberGrab() {
   visiblePane,
 }
 
-/// All-time plot with a draggable visible window. [plot] paints the miniature
-/// across [fullStart]–[fullEnd]; the window is the shared selected range.
+/// How a range scrubber spreads the dates of its full range across its width.
+enum EChartScrubberDateSpacing() {
+  /// Every day gets the same width.
+  evenlySpaced,
+
+  /// The visible range and the days around it get most of the width, and
+  /// days farther away are squeezed together, so a month stays easy to grab
+  /// in decades of history. The magnified stretch follows the window: it
+  /// holds still while a handle or the window is being dragged, then glides
+  /// to the window's new place.
+  magnifiedAroundVisibleRange,
+}
+
+/// All-time plot with a draggable visible window. [plotOnAxis] builds the
+/// painter that draws the miniature across [fullStart]–[fullEnd] on the given
+/// date axis; the window is the shared selected range.
 class const EChartVisibleRangeScrubber({
   required final DateTime fullStart,
   required final DateTime fullEnd,
   required final EChartVisibleRange visible,
   required final ValueChanged<EChartVisibleRange> onVisibleRangeChanged,
-  required final CustomPainter plot,
+  required final CustomPainter Function(EChartScrubberDateAxis dateAxis)
+  plotOnAxis,
+  final EChartScrubberDateSpacing dateSpacing =
+      EChartScrubberDateSpacing.evenlySpaced,
   final Color windowColor = EColors.chartMeasureGold,
   final double height = 56,
   final String? semanticLabel,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final axisStart = fullStart.startOfDay;
-    final axisEnd = fullEnd.startOfDay;
-    return Semantics(
-      label:
-          semanticLabel ??
-          'Available ${EChartDateScale.daySpan(start: axisStart, end: axisEnd, rangeStart: axisStart, rangeEnd: axisEnd)}. '
-              'Current ${EChartDateScale.daySpan(start: visible.start, end: visible.end, rangeStart: axisStart, rangeEnd: axisEnd)}.',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            key: const ValueKey('range-scrubber-track'),
-            height: height,
-            width: double.infinity,
-            child: _RangeScrubberSurface(
-              fullStart: axisStart,
-              fullEnd: axisEnd,
-              visible: visible,
-              onVisibleRangeChanged: onVisibleRangeChanged,
-              plot: plot,
-              windowColor: windowColor,
-            ),
-          ),
-          SizedBox(
-            height: _FullRangeEndCaptions.bandHeight,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: _FullRangeEndCaptions(
-                fullStart: axisStart,
-                fullEnd: axisEnd,
-              ),
-              child: const SizedBox.expand(),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class const _RangeScrubberSurface({
-  required final DateTime fullStart,
-  required final DateTime fullEnd,
-  required final EChartVisibleRange visible,
-  required final ValueChanged<EChartVisibleRange> onVisibleRangeChanged,
-  required final CustomPainter plot,
-  required final Color windowColor,
 }) extends StatefulWidget {
   @override
-  State<_RangeScrubberSurface> createState() => _RangeScrubberSurfaceState();
+  State<EChartVisibleRangeScrubber> createState() =>
+      _EChartVisibleRangeScrubberState();
 }
 
-class _RangeScrubberSurfaceState() extends State<_RangeScrubberSurface> {
+class _EChartVisibleRangeScrubberState()
+    extends State<EChartVisibleRangeScrubber>
+    with SingleTickerProviderStateMixin {
   static const _handleReachIntoWindowPx = 36.0;
+  static const _lensSlideDuration = Duration(milliseconds: 260);
+
+  late final AnimationController _lensSlide = AnimationController(
+    vsync: this,
+    duration: _lensSlideDuration,
+  );
+  late EChartDateFocus _lensSlideFrom = _focusOnVisibleRange;
+  late EChartDateFocus _lensSlideTo = _lensSlideFrom;
 
   _RangeScrubberGrab? _grab;
   EChartVisibleRange? _rangeAtGrab;
   double _xAtGrab = 0;
 
   @override
+  void didUpdateWidget(EChartVisibleRangeScrubber oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_grab == null) _slideLensToVisibleRange();
+  }
+
+  @override
+  void dispose() {
+    _lensSlide.dispose();
+    super.dispose();
+  }
+
+  DateTime get _axisStart => widget.fullStart.startOfDay;
+
+  DateTime get _axisEnd => widget.fullEnd.startOfDay;
+
+  /// Centered on the window. A window edge always sits ln 3 of the way out
+  /// from the center in the lens's own units, so every window size keeps a
+  /// grabbable share of the width.
+  EChartDateFocus get _focusOnVisibleRange {
+    final DateTime windowStart = widget.visible.start.startOfDay;
+    final Duration windowSpan = widget.visible.end.startOfDay.difference(
+      windowStart,
+    );
+    return EChartDateFocus(
+      date: windowStart.add(windowSpan ~/ 2),
+      nearSpan: Duration(
+        seconds: math.max(Duration.secondsPerDay, windowSpan.inSeconds ~/ 4),
+      ),
+    );
+  }
+
+  EChartDateFocus get _currentLens => _lensSlideFrom.movedToward(
+    _lensSlideTo,
+    Curves.easeInOutCubic.transform(_lensSlide.value),
+  );
+
+  EChartScrubberDateAxis get _dateAxis => EChartScrubberDateAxis(
+    fullStart: _axisStart,
+    fullEnd: _axisEnd,
+    dateFocus: widget.dateSpacing == EChartScrubberDateSpacing.evenlySpaced
+        ? null
+        : _currentLens,
+  );
+
+  void _slideLensToVisibleRange() {
+    if (widget.dateSpacing == EChartScrubberDateSpacing.evenlySpaced) return;
+    final EChartDateFocus target = _focusOnVisibleRange;
+    if (target == _lensSlideTo) return;
+    _lensSlideFrom = _currentLens;
+    _lensSlideTo = target;
+    _lensSlide.forward(from: 0);
+  }
+
+  void _holdLensStill() {
+    final EChartDateFocus lensNow = _currentLens;
+    _lensSlide.stop();
+    _lensSlideFrom = lensNow;
+    _lensSlideTo = lensNow;
+    _lensSlide.value = 0;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return RawGestureDetector(
-      behavior: HitTestBehavior.opaque,
-      gestures: {
-        _ScrubberHorizontalDragRecognizer:
-            GestureRecognizerFactoryWithHandlers<
-              _ScrubberHorizontalDragRecognizer
-            >(_ScrubberHorizontalDragRecognizer.new, (recognizer) {
-              recognizer
-                ..onStart = _beginDrag
-                ..onUpdate = _updateDrag
-                ..onEnd = (_) {
-                  _grab = null;
-                }
-                ..onCancel = () {
-                  _grab = null;
-                };
-            }),
-      },
-      child: CustomPaint(
-        painter: _ScrubberTrackBackdrop(plot: widget.plot),
-        foregroundPainter: _VisibleRangeWindowPainter(
-          fullStart: widget.fullStart,
-          fullEnd: widget.fullEnd,
-          visible: widget.visible,
-          windowColor: widget.windowColor,
+    return Semantics(
+      label:
+          widget.semanticLabel ??
+          'Available ${EChartDateScale.daySpan(start: _axisStart, end: _axisEnd, rangeStart: _axisStart, rangeEnd: _axisEnd)}. '
+              'Current ${EChartDateScale.daySpan(start: widget.visible.start, end: widget.visible.end, rangeStart: _axisStart, rangeEnd: _axisEnd)}.',
+      child: AnimatedBuilder(
+        animation: _lensSlide,
+        builder: (context, _) {
+          final EChartScrubberDateAxis dateAxis = _dateAxis;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [_track(dateAxis), _fullRangeCaptions(dateAxis)],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _track(EChartScrubberDateAxis dateAxis) {
+    return SizedBox(
+      key: const ValueKey('range-scrubber-track'),
+      height: widget.height,
+      width: double.infinity,
+      child: RawGestureDetector(
+        behavior: HitTestBehavior.opaque,
+        gestures: {
+          _ScrubberHorizontalDragRecognizer:
+              GestureRecognizerFactoryWithHandlers<
+                _ScrubberHorizontalDragRecognizer
+              >(_ScrubberHorizontalDragRecognizer.new, (recognizer) {
+                recognizer
+                  ..onStart = _beginDrag
+                  ..onUpdate = _updateDrag
+                  ..onCancel = _endDrag
+                  ..onEnd = (_) => _endDrag();
+              }),
+        },
+        child: CustomPaint(
+          painter: _ScrubberTrackBackdrop(plot: widget.plotOnAxis(dateAxis)),
+          foregroundPainter: _VisibleRangeWindowPainter(
+            dateAxis: dateAxis,
+            visible: widget.visible,
+            windowColor: widget.windowColor,
+          ),
+          child: const SizedBox.expand(),
         ),
+      ),
+    );
+  }
+
+  Widget _fullRangeCaptions(EChartScrubberDateAxis dateAxis) {
+    return SizedBox(
+      height: _FullRangeCaptions.bandHeight,
+      width: double.infinity,
+      child: CustomPaint(
+        painter: _FullRangeCaptions(dateAxis: dateAxis),
         child: const SizedBox.expand(),
       ),
     );
   }
 
   void _beginDrag(DragStartDetails details) {
-    final width = context.size?.width ?? 0;
+    _holdLensStill();
+    final double width = context.size?.width ?? 0;
     _grab = _grabAt(details.localPosition.dx, width);
     _rangeAtGrab = widget.visible;
     _xAtGrab = details.localPosition.dx;
   }
 
+  void _endDrag() {
+    _grab = null;
+    _slideLensToVisibleRange();
+  }
+
   void _updateDrag(DragUpdateDetails details) {
-    final grab = _grab;
-    final origin = _rangeAtGrab;
-    final width = context.size?.width ?? 0;
+    final _RangeScrubberGrab? grab = _grab;
+    final EChartVisibleRange? origin = _rangeAtGrab;
+    final double width = context.size?.width ?? 0;
     if (grab == null || origin == null || width <= 0) return;
 
-    final x = details.localPosition.dx;
+    final EChartScrubberDateAxis dateAxis = _dateAxis;
+    final double x = details.localPosition.dx;
     switch (grab) {
       case _RangeScrubberGrab.startHandle:
         widget.onVisibleRangeChanged(
           origin.withStart(
-            _dateAtX(x, width),
-            earliest: widget.fullStart,
-            latest: widget.fullEnd,
+            dateAxis.dateAtX(x, width),
+            earliest: _axisStart,
+            latest: _axisEnd,
           ),
         );
       case _RangeScrubberGrab.endHandle:
         widget.onVisibleRangeChanged(
           origin.withEnd(
-            _dateAtX(x, width),
-            earliest: widget.fullStart,
-            latest: widget.fullEnd,
+            dateAxis.dateAtX(x, width),
+            earliest: _axisStart,
+            latest: _axisEnd,
           ),
         );
       case _RangeScrubberGrab.visiblePane:
         widget.onVisibleRangeChanged(
           origin.shiftedByDays(
-            _daysFromDeltaX(x - _xAtGrab, width),
-            earliest: widget.fullStart,
-            latest: widget.fullEnd,
+            dateAxis.dayOffsetAtX(x, width) -
+                dateAxis.dayOffsetAtX(_xAtGrab, width),
+            earliest: _axisStart,
+            latest: _axisEnd,
           ),
         );
     }
@@ -167,33 +247,22 @@ class _RangeScrubberSurfaceState() extends State<_RangeScrubberSurface> {
   /// handle reaches up to a third of the window so a narrow window can still
   /// be panned from its middle.
   _RangeScrubberGrab _grabAt(double x, double width) {
-    final left = _xForDate(widget.visible.start, width);
-    final right = _xForDate(widget.visible.end, width);
-    final handleReach = math.min(_handleReachIntoWindowPx, (right - left) / 3);
+    final EChartScrubberDateAxis dateAxis = _dateAxis;
+    final double left = dateAxis.xForDate(
+      widget.visible.start.startOfDay,
+      width,
+    );
+    final double right = dateAxis.xForDate(
+      widget.visible.end.startOfDay,
+      width,
+    );
+    final double handleReach = math.min(
+      _handleReachIntoWindowPx,
+      (right - left) / 3,
+    );
     if (x <= left + handleReach) return _RangeScrubberGrab.startHandle;
     if (x >= right - handleReach) return _RangeScrubberGrab.endHandle;
     return _RangeScrubberGrab.visiblePane;
-  }
-
-  double _xForDate(DateTime date, double width) {
-    final spanDays = widget.fullEnd.difference(widget.fullStart).inDays;
-    if (spanDays <= 0 || width <= 0) return 0;
-    return date.startOfDay.difference(widget.fullStart).inDays /
-        spanDays *
-        width;
-  }
-
-  DateTime _dateAtX(double x, double width) {
-    final spanDays = widget.fullEnd.difference(widget.fullStart).inDays;
-    if (spanDays <= 0 || width <= 0) return widget.fullStart;
-    final t = (x / width).clamp(0.0, 1.0);
-    return widget.fullStart.shiftedByDays((spanDays * t).round());
-  }
-
-  int _daysFromDeltaX(double dx, double width) {
-    final spanDays = widget.fullEnd.difference(widget.fullStart).inDays;
-    if (spanDays <= 0 || width <= 0) return 0;
-    return (dx / width * spanDays).round();
   }
 }
 
@@ -235,8 +304,7 @@ class _ScrubberTrackBackdrop({required final CustomPainter plot})
 }
 
 class _VisibleRangeWindowPainter({
-  required final DateTime fullStart,
-  required final DateTime fullEnd,
+  required final EChartScrubberDateAxis dateAxis,
   required final EChartVisibleRange visible,
   required final Color windowColor,
 }) extends CustomPainter {
@@ -253,8 +321,10 @@ class _VisibleRangeWindowPainter({
   }
 
   void _paintVisibleWindow(Canvas canvas, Size size) {
-    final left = _xForDate(visible.start, size.width);
-    final right = _xForDate(visible.end, size.width).clamp(left, size.width);
+    final left = dateAxis.xForDate(visible.start.startOfDay, size.width);
+    final right = dateAxis
+        .xForDate(visible.end.startOfDay, size.width)
+        .clamp(left, size.width);
     final outside = Paint()..color = _ScrubberMarks.outsideWindowShade;
     if (left > 0) {
       canvas.drawRect(Rect.fromLTRB(0, 0, left, size.height), outside);
@@ -310,8 +380,8 @@ class _VisibleRangeWindowPainter({
     final caption = EChartDateScale.daySpan(
       start: visible.start,
       end: visible.end,
-      rangeStart: fullStart,
-      rangeEnd: fullEnd,
+      rangeStart: dateAxis.fullStart,
+      rangeEnd: dateAxis.fullEnd,
     );
     final textPainter = TextPainter(
       text: TextSpan(text: caption, style: EChartAxis.tickLabel),
@@ -330,60 +400,98 @@ class _VisibleRangeWindowPainter({
     );
   }
 
-  double _xForDate(DateTime date, double width) {
-    final spanDays = fullEnd.difference(fullStart).inDays;
-    if (spanDays <= 0 || width <= 0) return 0;
-    return date.startOfDay.difference(fullStart).inDays / spanDays * width;
-  }
-
   @override
   bool shouldRepaint(covariant _VisibleRangeWindowPainter oldDelegate) {
     return oldDelegate.visible != visible ||
         oldDelegate.windowColor != windowColor ||
-        oldDelegate.fullStart != fullStart ||
-        oldDelegate.fullEnd != fullEnd;
+        oldDelegate.dateAxis != dateAxis;
   }
 }
 
-class _FullRangeEndCaptions({
-  required final DateTime fullStart,
-  required final DateTime fullEnd,
-}) extends CustomPainter {
+/// The first and last dates under the track's two ends. On a magnified axis
+/// the days in between are unevenly spread, so the years that fit are named
+/// where they fall, newest first.
+class _FullRangeCaptions({required final EChartScrubberDateAxis dateAxis})
+    extends CustomPainter {
   static const bandHeight = 16.0;
+  static const _minGapBetweenLabelsPx = 8.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    _paintEnd(canvas, size, fullStart, alignToEnd: false);
-    _paintEnd(canvas, size, fullEnd, alignToEnd: true);
+    final TextPainter startCaption = _laidOut(
+      EChartDateScale.dayCaption(
+        dateAxis.fullStart,
+        rangeStart: dateAxis.fullStart,
+        rangeEnd: dateAxis.fullEnd,
+      ),
+    );
+    final TextPainter endCaption = _laidOut(
+      EChartDateScale.dayCaption(
+        dateAxis.fullEnd,
+        rangeStart: dateAxis.fullStart,
+        rangeEnd: dateAxis.fullEnd,
+      ),
+    );
+    final Rect startBounds = _paint(canvas, size, startCaption, centerX: 0);
+    final Rect endBounds = _paint(
+      canvas,
+      size,
+      endCaption,
+      centerX: size.width,
+    );
+    if (dateAxis.dateFocus == null) return;
+    _paintYearLabels(canvas, size, taken: [startBounds, endBounds]);
   }
 
-  void _paintEnd(
+  void _paintYearLabels(Canvas canvas, Size size, {required List<Rect> taken}) {
+    for (
+      var year = dateAxis.fullEnd.year;
+      year > dateAxis.fullStart.year;
+      year--
+    ) {
+      final TextPainter yearLabel = _laidOut('$year');
+      final Rect bounds = _boundsOf(
+        yearLabel,
+        size,
+        centerX: dateAxis.xForDate(DateTime(year), size.width),
+      );
+      final Rect withGap = bounds.inflate(_minGapBetweenLabelsPx / 2);
+      if (taken.any(
+        (other) => other.inflate(_minGapBetweenLabelsPx / 2).overlaps(withGap),
+      )) {
+        continue;
+      }
+      yearLabel.paint(canvas, bounds.topLeft);
+      taken.add(bounds);
+    }
+  }
+
+  TextPainter _laidOut(String caption) => TextPainter(
+    text: TextSpan(text: caption, style: EChartAxis.tickLabel),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
+
+  /// Where [caption] sits when centered on [centerX] without leaving the band.
+  Rect _boundsOf(TextPainter caption, Size size, {required double centerX}) {
+    final double left =
+        centerX.clamp(caption.width / 2, size.width - caption.width / 2) -
+        caption.width / 2;
+    return Offset(left, (size.height - caption.height) / 2) & caption.size;
+  }
+
+  Rect _paint(
     Canvas canvas,
     Size size,
-    DateTime date, {
-    required bool alignToEnd,
+    TextPainter caption, {
+    required double centerX,
   }) {
-    final textPainter = TextPainter(
-      text: TextSpan(
-        text: EChartDateScale.dayCaption(
-          date,
-          rangeStart: fullStart,
-          rangeEnd: fullEnd,
-        ),
-        style: EChartAxis.tickLabel,
-      ),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-    )..layout();
-    final x = alignToEnd ? size.width - textPainter.width : 0.0;
-    textPainter.paint(
-      canvas,
-      Offset(x, (size.height - textPainter.height) / 2),
-    );
+    final Rect bounds = _boundsOf(caption, size, centerX: centerX);
+    caption.paint(canvas, bounds.topLeft);
+    return bounds;
   }
 
   @override
-  bool shouldRepaint(covariant _FullRangeEndCaptions oldDelegate) {
-    return oldDelegate.fullStart != fullStart || oldDelegate.fullEnd != fullEnd;
-  }
+  bool shouldRepaint(covariant _FullRangeCaptions oldDelegate) =>
+      oldDelegate.dateAxis != dateAxis;
 }
