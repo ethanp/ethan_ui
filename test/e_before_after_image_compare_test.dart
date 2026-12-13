@@ -149,7 +149,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.widget<Slider>(find.byType(Slider)).value,
-      closeTo(0.3, 0.001),
+      closeTo(0.7, 0.001),
     );
   });
 
@@ -170,7 +170,7 @@ void main() {
     expect(dividerPositions.last, greaterThan(0.5));
     expect(
       tester.widget<Slider>(find.byType(Slider)).value,
-      closeTo(1 - dividerPositions.last, 0.001),
+      closeTo(dividerPositions.last, 0.001),
     );
 
     await tester.drag(find.byKey(_dividerHandle), const Offset(-400, 0));

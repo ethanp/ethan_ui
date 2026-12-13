@@ -24,12 +24,12 @@ enum EBeforeAfterCompareMode({required final IconData icon}) {
 /// by side (no slider).
 ///
 /// The slider reads Old to New in both slider modes: its value is how much
-/// of the new image shows. In divider mode that is the mirror of the
-/// divider's own position (dragging the divider left raises it).
+/// of the new image shows. In divider mode that is the divider's own position,
+/// so the divider moves the same way as the slider knob.
 ///
 /// Each slider mode remembers its own value while the widget lives. Fade
 /// amount 0 shows only the before image; divider position 0 shows only the
-/// after image. The mode toggle is replaced by a static icon when [canSwitchMode] is false.
+/// before image too (the after image fills the left of the divider). The mode toggle is replaced by a static icon when [canSwitchMode] is false.
 /// Callbacks ending in `Changed` fire continuously while dragging; `ChangeEnd`
 /// callbacks fire once on release.
 class const EBeforeAfterImageCompare({
@@ -145,13 +145,10 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
   Widget _dividedImages() {
     return Stack(
       children: [
-        _afterImage(),
+        Image.memory(widget.beforeBytes, filterQuality: FilterQuality.high),
         ClipRect(
           clipper: _ClipLeftOfDivider(_dividerPosition),
-          child: Image.memory(
-            widget.beforeBytes,
-            filterQuality: FilterQuality.high,
-          ),
+          child: _afterImage(),
         ),
         _dividerDragStrip(),
       ],
@@ -220,7 +217,7 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
   Widget _controls() {
     final sliderValue = _mode == EBeforeAfterCompareMode.fade
         ? _fadeAmount
-        : 1 - _dividerPosition;
+        : _dividerPosition;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: ELayout.spaceMd,
@@ -244,10 +241,13 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
             ),
             _sideLabel('NEW'),
             SizedBox(
-              width: 40,
+              // Sized for the widest value so the slider track does not
+              // resize when the percent goes from 99% to 100%.
+              width: '100%'.laidOutWidthIn(context, EText.caption),
               child: Text(
                 '${(sliderValue * 100).round()}%',
                 style: EText.caption,
+                softWrap: false,
                 textAlign: TextAlign.right,
               ),
             ),
@@ -304,7 +304,7 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
       widget.onFadeChanged?.call(value);
       return;
     }
-    _setDividerPosition(1 - value);
+    _setDividerPosition(value);
   }
 
   void _setDividerPosition(double position) {
@@ -317,7 +317,7 @@ class _EBeforeAfterImageCompareState() extends State<EBeforeAfterImageCompare> {
       widget.onFadeChangeEnd?.call(value);
       return;
     }
-    widget.onDividerChangeEnd?.call(1 - value);
+    widget.onDividerChangeEnd?.call(value);
   }
 }
 
