@@ -15,34 +15,4 @@ void main() {
     expect(find.byType(SelectableText), findsOneWidget);
     expect(find.text('PostgREST conflict: 409'), findsOneWidget);
   });
-
-  testWidgets('ErrorSnackBar.show stays until dismissed', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) {
-              return TextButton(
-                onPressed: () =>
-                    ErrorSnackBar.show(context, message: 'Upload failed'),
-                child: const Text('Show'),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('Show'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-
-    expect(find.text('Upload failed'), findsOneWidget);
-
-    await tester.tap(find.text('Dismiss'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-
-    expect(find.text('Upload failed'), findsNothing);
-  });
 }

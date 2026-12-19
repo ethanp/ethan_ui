@@ -1,4 +1,3 @@
-import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -7,44 +6,12 @@ import '../theme/e_layout.dart';
 import '../theme/e_text.dart';
 import 'error_report_mail.dart';
 
-const _log = ELogger('ErrorSnackBar');
-
 class const ErrorSnackBar({
   required final String message,
   final String emailSubject = 'App error',
   final String emailAddress = ErrorReportMail.address,
   final VoidCallback? onDismiss,
 }) extends StatelessWidget {
-  static const _untilDismissed = Duration(days: 365);
-
-  static void show(
-    BuildContext context, {
-    required String message,
-    String emailSubject = 'App error',
-    String emailAddress = ErrorReportMail.address,
-  }) {
-    _log.error(message);
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          duration: _untilDismissed,
-          dismissDirection: DismissDirection.none,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          padding: EdgeInsets.zero,
-          content: ErrorSnackBar(
-            message: message,
-            emailSubject: emailSubject,
-            emailAddress: emailAddress,
-            onDismiss: () => messenger.hideCurrentSnackBar(),
-          ),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Material(
