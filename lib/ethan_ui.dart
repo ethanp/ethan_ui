@@ -45,6 +45,7 @@ export 'calendar/e_month_stack_day_chrome.dart';
 export 'calendar/e_month_stack_metrics.dart';
 export 'calendar/e_month_stack_multi_select.dart';
 export 'calendar/e_month_stack_period_summary.dart';
+export 'calendar/e_week_column_calendar.dart';
 export 'theme/e_input.dart';
 export 'theme/e_layout.dart';
 export 'theme/e_motion.dart';

@@ -8,9 +8,15 @@ import 'error_snack_bar.dart';
 
 const _logger = ELogger('EErrorBanner');
 
-/// Shows the latest [errorBus] message as a copyable, emailable toast along
-/// the bottom of [child] until dismissed. Mount it in `MaterialApp.builder`
-/// so it stays above every route.
+/// Shows [errorBus] messages as a copyable, emailable toast along the bottom
+/// of [child]. Mount it in `MaterialApp.builder` so it stays above every
+/// route.
+///
+/// The toast holds still: the oldest undismissed message stays up, each new
+/// distinct message waits behind it (counted as "+N more"), and Dismiss moves
+/// to the next. A message already waiting or already dismissed is ignored, so
+/// errors that fire every frame, even two taking turns, cannot make the toast
+/// flicker or come back after Dismiss.
 class const EErrorBanner({
   required final String emailSubject,
   required final Widget child,
@@ -21,7 +27,8 @@ class const EErrorBanner({
 
 class _EErrorBannerState() extends State<EErrorBanner> {
   StreamSubscription<String>? _errorBusSubscription;
-  String? _currentError;
+  final List<String> _waitingErrors = [];
+  final Set<String> _dismissedErrors = {};
 
   /// `MaterialApp.builder` sits above the navigator's overlay, and the
   /// toast's selectable text needs one.
@@ -52,16 +59,16 @@ class _EErrorBannerState() extends State<EErrorBanner> {
   }
 
   Widget _bottomToast() {
-    final String? currentError = _currentError;
-    if (currentError == null) return const SizedBox.shrink();
+    if (_waitingErrors.isEmpty) return const SizedBox.shrink();
     return Align(
       alignment: Alignment.bottomCenter,
       child: SafeArea(
         top: false,
         child: ErrorSnackBar(
-          message: currentError,
+          message: _waitingErrors.first,
+          moreErrorCount: _waitingErrors.length - 1,
           emailSubject: widget.emailSubject,
-          onDismiss: () => _replaceToast(null),
+          onDismiss: _dismissCurrentError,
         ),
       ),
     );
@@ -69,11 +76,14 @@ class _EErrorBannerState() extends State<EErrorBanner> {
 
   void _showError(String error) {
     _logger.error(error);
-    _replaceToast(error);
+    if (_waitingErrors.contains(error)) return;
+    if (_dismissedErrors.contains(error)) return;
+    _waitingErrors.add(error);
+    _toastEntry.markNeedsBuild();
   }
 
-  void _replaceToast(String? error) {
-    _currentError = error;
+  void _dismissCurrentError() {
+    _dismissedErrors.add(_waitingErrors.removeAt(0));
     _toastEntry.markNeedsBuild();
   }
 }

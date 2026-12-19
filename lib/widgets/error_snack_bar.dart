@@ -11,6 +11,7 @@ class const ErrorSnackBar({
   final String emailSubject = 'App error',
   final String emailAddress = ErrorReportMail.address,
   final VoidCallback? onDismiss,
+  final int moreErrorCount = 0,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -56,6 +57,10 @@ class const ErrorSnackBar({
         const Icon(Icons.warning, color: EColors.danger, size: 18),
         ELayout.hSpace.sm,
         Text('Error', style: EText.section.danger),
+        if (moreErrorCount > 0) ...[
+          ELayout.hSpace.sm,
+          Text('+$moreErrorCount more', style: EText.caption.secondary),
+        ],
         const Spacer(),
         if (onDismiss != null)
           IconButton(

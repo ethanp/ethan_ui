@@ -21,6 +21,7 @@ class const EMonthStackCalendar<TId>({
   final ECalendarPeriodPresentation Function(DateTime monthStart)?
   monthPresentation,
   final DateTime? today,
+
   final double? maxHeight,
   final bool scrollToEnd = false,
   final bool omitEmptyMonths = true,

@@ -10,6 +10,7 @@ class const EMonthStackDayChrome({
   super.key,
   required final ECalendarDayPresentation<dynamic> presentation,
   required final double cellSize,
+
   required final bool isToday,
   required final bool isSelected,
   required final bool showsMultiSelectCheck,
