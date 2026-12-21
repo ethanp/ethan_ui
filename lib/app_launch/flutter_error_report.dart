@@ -16,7 +16,12 @@ import 'package:flutter/widgets.dart';
 ///   widgets: Column ← DecoratedBox ← Padding ← EAppHeader
 ///   source: EAppHeader (finances/lib/ui/e_app_header.dart:43:12)
 /// ```
-class FlutterErrorReport(final FlutterErrorDetails details) {
+class FlutterErrorReport(
+  final FlutterErrorDetails details, {
+
+  /// Where the user last pointed, when the error came from a gesture.
+  final String? pointerContext,
+}) {
   static final _overflowSummaryPattern = RegExp(
     r'overflowed by ([\d.]+) pixels on the (left|right|top|bottom)',
   );
@@ -32,6 +37,12 @@ class FlutterErrorReport(final FlutterErrorDetails details) {
   );
 
   String get text {
+    final String reportText = _exceptionText;
+    if (pointerContext == null) return reportText;
+    return '$reportText\n$pointerContext';
+  }
+
+  String get _exceptionText {
     final Object exception = details.exception;
     if (exception is! FlutterError) {
       return [
@@ -144,17 +155,31 @@ class FlutterErrorReport(final FlutterErrorDetails details) {
   }
 
   /// `  at: SpendPaceCard.build (package:finances/ui/x.dart:88:14)` for the
-  /// first few stack frames in app or shared-package code, skipping the
+  /// first few stack frames in app or shared-package code (or, with none, the
+  /// top frames overall), skipping the
   /// Flutter SDK and Dart core frames that sit between the throw and the app.
   List<String> get _nearestAppStackFrames {
     final StackTrace? stack = details.stack;
     if (stack == null) return const [];
-    return _appStackFramePattern
+    final List<String> appFrames = _appStackFramePattern
+        .allMatches(stack.toString())
+        .take(_nearestAppFrameCount)
+        .map((frame) => '  at: ${frame[1]} (${frame[2]})')
+        .toList();
+    if (appFrames.isNotEmpty) return appFrames;
+    return _topStackFramePattern
         .allMatches(stack.toString())
         .take(_nearestAppFrameCount)
         .map((frame) => '  at: ${frame[1]} (${frame[2]})')
         .toList();
   }
+
+  /// An error thrown wholly inside the Flutter SDK has no app frame; its
+  /// own top frames at least name the SDK code that failed.
+  static final _topStackFramePattern = RegExp(
+    r'^#\d+\s+(\S+)\s+\(([^)]+)\)',
+    multiLine: true,
+  );
 
   static const _nearestAppFrameCount = 3;
 

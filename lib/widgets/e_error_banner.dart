@@ -75,10 +75,10 @@ class _EErrorBannerState() extends State<EErrorBanner> {
   }
 
   void _showError(String error) {
-    _logger.error(error);
     if (_waitingErrors.contains(error)) return;
     if (_dismissedErrors.contains(error)) return;
     _waitingErrors.add(error);
+    _logger.error(error);
     _toastEntry.markNeedsBuild();
   }
 

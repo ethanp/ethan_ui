@@ -11,6 +11,7 @@ import '../theme/e_theme.dart';
 import '../widgets/error_snack_bar.dart';
 import 'error_bus.dart';
 import 'flutter_error_report.dart';
+import 'last_pointer_context.dart';
 
 const _logger = ELogger('AppErrorCapture');
 
@@ -47,10 +48,13 @@ class const AppErrorCapture({
     );
   }
 
+  static final LastPointerContext _lastPointerContext = LastPointerContext();
+
   Future<void> _bootstrapOrShowStartupFailure(
     Future<void> Function() bootstrap,
   ) async {
     WidgetsFlutterBinding.ensureInitialized();
+    _lastPointerContext.startTracking();
     _captureFlutterErrors();
     _capturePlatformErrors();
     _captureDebugPrint();
@@ -81,17 +85,21 @@ class const AppErrorCapture({
         FlutterError.onError;
     FlutterError.onError = (details) {
       if (shouldCaptureFlutterError?.call(details) ?? true) {
+        final String reportText = FlutterErrorReport(
+          details,
+          pointerContext: _lastPointerContext.describeIfJustPointed,
+        ).text;
         appLogBuffer.record(
           component: 'FlutterError',
           level: AppLogLevel.error,
-          message: FlutterErrorReport(details).text,
+          message: reportText,
           error: details.exception,
           stackTrace: details.stack,
         );
         _showUnlessQuiet(
           'Flutter framework error',
           details.exception,
-          FlutterErrorReport(details).text,
+          reportText,
         );
       }
       defaultFlutterErrorHandler?.call(details);
