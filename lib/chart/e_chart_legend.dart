@@ -203,7 +203,7 @@ class const EChartLegend({required final List<EChartLegendEntry> entries})
           padding: const EdgeInsets.only(left: 18),
           child: Text(
             caption,
-            style: EText.caption.copyWith(
+            style: EText.caption.inChartFont.copyWith(
               color: entry.dimmed ? EColors.textMuted : EColors.textTertiary,
             ),
             maxLines: 1,
@@ -218,7 +218,7 @@ class const EChartLegend({required final List<EChartLegendEntry> entries})
   }
 
   TextStyle _labelStyle(EChartLegendEntry entry) {
-    final style = entry.labelStyle ?? EText.caption;
+    final style = (entry.labelStyle ?? EText.caption).inChartFont;
     if (!entry.dimmed) return style;
     return style.copyWith(
       color: EColors.textMuted,
@@ -235,6 +235,8 @@ class const EChartLegend({required final List<EChartLegendEntry> entries})
             decorationColor: EColors.textMuted,
           )
         : style;
-    return colored.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    return colored.inChartFont.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
   }
 }

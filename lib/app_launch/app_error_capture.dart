@@ -9,6 +9,7 @@ import '../theme/e_layout.dart';
 import '../theme/e_text.dart';
 import '../theme/e_theme.dart';
 import '../widgets/error_snack_bar.dart';
+import 'app_error.dart';
 import 'error_bus.dart';
 import 'flutter_error_report.dart';
 import 'last_pointer_context.dart';
@@ -96,11 +97,17 @@ class const AppErrorCapture({
           error: details.exception,
           stackTrace: details.stack,
         );
-        _showUnlessQuiet(
-          'Flutter framework error',
-          details.exception,
-          reportText,
-        );
+        if (shouldShowError?.call(details.exception) ?? true) {
+          errorBus.add(
+            AppError(
+              'Flutter framework error',
+              details.exception,
+              details.stack,
+              summary: reportText,
+              fullDescription: details.toString(),
+            ),
+          );
+        }
       }
       defaultFlutterErrorHandler?.call(details);
     };
@@ -125,12 +132,8 @@ class const AppErrorCapture({
 
   void _reportUncaught(String label, Object error, StackTrace stackTrace) {
     _logger.error(label, error, stackTrace);
-    _showUnlessQuiet(label, error, error.toString());
-  }
-
-  void _showUnlessQuiet(String label, Object error, String message) {
     if (shouldShowError?.call(error) == false) return;
-    errorBus.add('$label: $message');
+    errorBus.add(AppError(label, error, stackTrace));
   }
 }
 
@@ -153,7 +156,11 @@ class const _StartupFailureApp({
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ErrorSnackBar(
-                  message: '$appName failed to start: $error',
+                  error: AppError(
+                    '$appName failed to start',
+                    error,
+                    stackTrace,
+                  ),
                   emailSubject: '$appName startup failure',
                 ),
                 ELayout.vSpace.md,

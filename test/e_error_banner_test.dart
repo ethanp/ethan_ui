@@ -16,7 +16,7 @@ void main() {
       ),
     );
 
-    errorBus.add('Save goal: disk full');
+    errorBus.add(AppError('Save goal', 'disk full', null));
     await tester.pump();
     expect(find.text('Save goal: disk full'), findsOneWidget);
 
@@ -41,19 +41,19 @@ void main() {
       ),
     );
 
-    errorBus.add('Layout loop');
+    errorBus.add(AppError('Test', 'Layout loop', null));
     await tester.pump();
     await tester.tap(find.text('Dismiss'));
     await tester.pump();
-    expect(find.text('Layout loop'), findsNothing);
+    expect(find.text('Test: Layout loop'), findsNothing);
 
-    errorBus.add('Layout loop');
+    errorBus.add(AppError('Test', 'Layout loop', null));
     await tester.pump();
-    expect(find.text('Layout loop'), findsNothing);
+    expect(find.text('Test: Layout loop'), findsNothing);
 
-    errorBus.add('A different failure');
+    errorBus.add(AppError('Test', 'A different failure', null));
     await tester.pumpAndSettle();
-    expect(find.text('A different failure'), findsOneWidget);
+    expect(find.text('Test: A different failure'), findsOneWidget);
   });
 
   testWidgets('two alternating errors do not swap the toast', (tester) async {
@@ -66,17 +66,17 @@ void main() {
     );
 
     for (var round = 0; round < 3; round++) {
-      errorBus.add('First failure');
-      errorBus.add('Second failure');
+      errorBus.add(AppError('Test', 'First failure', null));
+      errorBus.add(AppError('Test', 'Second failure', null));
       await tester.pumpAndSettle();
-      expect(find.text('First failure'), findsOneWidget);
-      expect(find.text('Second failure'), findsNothing);
+      expect(find.text('Test: First failure'), findsOneWidget);
+      expect(find.text('Test: Second failure'), findsNothing);
       expect(find.text('+1 more'), findsOneWidget);
     }
 
     await tester.tap(find.text('Dismiss'));
     await tester.pumpAndSettle();
-    expect(find.text('Second failure'), findsOneWidget);
+    expect(find.text('Test: Second failure'), findsOneWidget);
     expect(find.text('+1 more'), findsNothing);
   });
 }

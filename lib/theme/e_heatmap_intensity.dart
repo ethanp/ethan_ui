@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'e_colors.dart';
+import 'e_text.dart';
 
 /// Sequential activity heat on dark metal: graphite → bronze → brass → lamp gold.
 ///
@@ -92,7 +93,7 @@ class const EHeatmapLegendSwatch({
             height: 1,
             fontWeight: FontWeight.w600,
             color: level.ink,
-          ),
+          ).inChartFont,
         ),
       ),
     );

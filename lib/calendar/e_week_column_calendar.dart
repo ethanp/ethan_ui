@@ -109,7 +109,7 @@ class _EWeekColumnCalendarState<TId>() extends State<EWeekColumnCalendar<TId>> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   label,
-                  style: EText.caption.copyWith(
+                  style: EText.caption.inChartFont.copyWith(
                     color: EColors.textMuted,
                     fontSize: 9,
                   ),
@@ -203,7 +203,7 @@ class _EWeekColumnCalendarState<TId>() extends State<EWeekColumnCalendar<TId>> {
         children: [
           Text(
             '${summary.activeDays}d',
-            style: EText.body.tiny.copyWith(
+            style: EText.body.tiny.inChartFont.copyWith(
               color: EColors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
@@ -211,7 +211,7 @@ class _EWeekColumnCalendarState<TId>() extends State<EWeekColumnCalendar<TId>> {
           if (summary.measureCaption != null)
             Text(
               summary.measureCaption!,
-              style: EText.caption.copyWith(fontSize: 9),
+              style: EText.caption.inChartFont.copyWith(fontSize: 9),
             ),
         ],
       ),
@@ -240,7 +240,7 @@ class _EWeekColumnCalendarState<TId>() extends State<EWeekColumnCalendar<TId>> {
         maxLines: 1,
         softWrap: false,
         overflow: TextOverflow.visible,
-        style: EText.caption.copyWith(color: EColors.textMuted, fontSize: 9),
+        style: EText.caption.inChartFont.copyWith(color: EColors.textMuted, fontSize: 9),
       ),
     );
   }

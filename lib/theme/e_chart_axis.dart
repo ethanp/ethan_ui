@@ -8,7 +8,7 @@ abstract final class EChartAxis() {
   static const minPxPerLabel = 70.0;
   static const tickReservedSize = 22.0;
 
-  static TextStyle get tickLabel => EText.body.tiny.muted;
+  static TextStyle get tickLabel => EText.body.tiny.muted.inChartFont;
 
   static Color get gridLine => EColors.border.withValues(alpha: 0.55);
 

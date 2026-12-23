@@ -28,6 +28,7 @@ abstract final class ETheme() {
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: EText.proseFamily,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: EColors.background,
       canvasColor: EColors.background,
@@ -150,7 +151,7 @@ abstract final class ETheme() {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return EText.label.small.copyWith(
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            fontWeight: selected ? FontWeight.w700 : EText.emphasisWeight,
             color: selected ? EColors.accent : EColors.textMuted,
           );
         }),
@@ -213,10 +214,10 @@ abstract final class ETheme() {
       fileName: 'MaterialIcons-Regular.otf',
       families: const ['MaterialIcons'],
     );
-    await _loadBundledTitleFont();
+    await _loadBundledFonts();
   }
 
-  /// The body font names the app's text uses on Apple platforms. The app
+  /// The font names chart and diagram text uses on Apple platforms. The app
   /// draws them in San Francisco, which is wider than Roboto, so a test
   /// that lays text out in Roboto fits what the app then clips. Where the
   /// system's San Francisco file exists (any Mac), use it; elsewhere fall
@@ -243,14 +244,31 @@ abstract final class ETheme() {
     );
   }
 
-  /// Titles ([EText.serifTitle]) use Fraunces from ethan_ui's own assets,
-  /// which widget tests do not register on their own: without this, every
-  /// title renders as placeholder blocks in screenshots.
-  static Future<void> _loadBundledTitleFont() async {
-    final loader = FontLoader('packages/ethan_ui/Fraunces')
-      ..addFont(
-        rootBundle.load('packages/ethan_ui/fonts/Fraunces-Variable.ttf'),
-      );
+  /// Text ([EText.proseFamily]) and titles ([EText.serifTitle]) use fonts from
+  /// ethan_ui's own assets, which widget tests do not register on their own:
+  /// without this, they render as placeholder blocks in screenshots.
+  static Future<void> _loadBundledFonts() async {
+    await _loadBundledFamily(EText.proseFamily, const [
+      'SourceSansPro-Regular.ttf',
+      'SourceSansPro-SemiBold.ttf',
+      'SourceSansPro-Bold.ttf',
+      'SourceSansPro-Italic.ttf',
+      'SourceSansPro-SemiBoldItalic.ttf',
+      'SourceSansPro-BoldItalic.ttf',
+    ]);
+    await _loadBundledFamily('packages/ethan_ui/Fraunces', const [
+      'Fraunces-Variable.ttf',
+    ]);
+  }
+
+  static Future<void> _loadBundledFamily(
+    String family,
+    List<String> fileNames,
+  ) async {
+    final loader = FontLoader(family);
+    for (final fileName in fileNames) {
+      loader.addFont(rootBundle.load('packages/ethan_ui/fonts/$fileName'));
+    }
     await loader.load();
   }
 

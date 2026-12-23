@@ -96,7 +96,7 @@ class _EContributionCalendarState<TId>()
           SizedBox(
             height: _ContributionChrome.cellExtent,
             width: 20,
-            child: Text(label, style: EText.caption.copyWith(fontSize: 9)),
+            child: Text(label, style: EText.caption.inChartFont.copyWith(fontSize: 9)),
           ),
       ],
     );
@@ -145,7 +145,7 @@ class _EContributionCalendarState<TId>()
                   child: weekIndex == 0
                       ? Text(
                           _monthCaption(monthStart),
-                          style: EText.caption.copyWith(fontSize: 9),
+                          style: EText.caption.inChartFont.copyWith(fontSize: 9),
                           overflow: TextOverflow.visible,
                           softWrap: false,
                         )

@@ -144,7 +144,7 @@ class _EDonutPainter({
   TextPainter _laidOutLabel(String label, Color textColor) => TextPainter(
     text: TextSpan(
       text: label,
-      style: EText.body.small.copyWith(
+      style: EText.body.small.inChartFont.copyWith(
         color: textColor,
         fontWeight: FontWeight.w600,
         height: 1.15,

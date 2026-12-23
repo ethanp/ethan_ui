@@ -1,6 +1,7 @@
 /// Shared machined-console UI: graphite metal surfaces, frost chrome, IBM Plex.
 library;
 
+export 'app_launch/app_error.dart';
 export 'app_launch/app_error_capture.dart';
 export 'app_launch/e_app.dart';
 export 'app_launch/error_bus.dart';
@@ -57,6 +58,7 @@ export 'layout/e_balanced_rows_tile_grid.dart';
 export 'layout/e_bullet_list.dart';
 export 'layout/e_card_header.dart';
 export 'layout/e_labeled_control_table.dart';
+export 'layout/e_page_scroll_views.dart';
 export 'layout/e_readable_measure.dart';
 export 'layout/e_split_panes.dart';
 export 'layout/e_width_class.dart';

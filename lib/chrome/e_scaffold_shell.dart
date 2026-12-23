@@ -4,6 +4,13 @@ import '../theme/e_colors.dart';
 import '../theme/e_dithered_gradient.dart';
 import '../theme/e_layout.dart';
 
+/// A column beside the body, such as a desktop navigation rail. A zero [width]
+/// hides it without rebuilding the body.
+class const EShellSidebar({
+  required final double width,
+  required final Widget? child,
+});
+
 /// Standard screen shell: dark backdrop lit by a cool teal glow from the top
 /// and a warm ember glow from the lower right, plus a centered content column.
 ///
@@ -16,6 +23,7 @@ class const EScaffoldShell({
   final Widget? bottomBar,
   final double contentMaxWidth = ELayout.contentMaxWidth,
   final Widget? floatingActionButton,
+  final EShellSidebar? sidebar,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -56,7 +64,7 @@ class const EScaffoldShell({
                       minHeight: constraints.maxHeight,
                       maxHeight: constraints.maxHeight,
                     ),
-                    child: body,
+                    child: _bodyBesideSidebar(context),
                   );
                 },
               ),
@@ -64,6 +72,28 @@ class const EScaffoldShell({
           ),
         ],
       ),
+    );
+  }
+
+  /// Tells [body] the width left beside the sidebar. [context] must be under
+  /// the Scaffold, whose bottom padding covers the bottom bar; any context
+  /// above it only knows the home indicator.
+  Widget _bodyBesideSidebar(BuildContext context) {
+    final EShellSidebar? sidebar = this.sidebar;
+    if (sidebar == null) return body;
+    final MediaQueryData screen = MediaQuery.of(context);
+    return Row(
+      children: [
+        SizedBox(width: sidebar.width, child: sidebar.child),
+        Expanded(
+          child: MediaQuery(
+            data: screen.copyWith(
+              size: Size(screen.size.width - sidebar.width, screen.size.height),
+            ),
+            child: body,
+          ),
+        ),
+      ],
     );
   }
 }

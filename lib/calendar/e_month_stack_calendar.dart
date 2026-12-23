@@ -218,7 +218,7 @@ class _EMonthStackCalendarState<TId>() extends State<EMonthStackCalendar<TId>> {
             width: metrics.cellExtent * DateTime.daysPerWeek - 4,
             child: Text(
               _monthCaption(monthStart),
-              style: EText.caption.copyWith(
+              style: EText.caption.inChartFont.copyWith(
                 color: EColors.textTertiary,
                 fontWeight: FontWeight.w600,
               ),
@@ -254,7 +254,7 @@ class _EMonthStackCalendarState<TId>() extends State<EMonthStackCalendar<TId>> {
             child: Text(
               label,
               textAlign: TextAlign.center,
-              style: EText.caption.copyWith(
+              style: EText.caption.inChartFont.copyWith(
                 color: EColors.textMuted,
                 fontSize: 9,
               ),

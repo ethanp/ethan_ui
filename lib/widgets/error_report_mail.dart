@@ -1,9 +1,7 @@
-import 'package:ethan_utils/ethan_utils.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 abstract final class ErrorReportMail() {
   static const address = 'etahnp@gmail.com';
-  static const _recentLogLineCount = 75;
 
   static Future<void> openCompose({
     required String subject,
@@ -25,24 +23,5 @@ abstract final class ErrorReportMail() {
       '&to=$emailAddress&su=$encodedSubject&body=$encodedBody',
     );
     await launchUrl(webUri, mode: LaunchMode.externalApplication);
-  }
-
-  static String bodyWithRecentLogs(String errorMessage) {
-    final logLines = appLogBuffer.entries;
-    final skipped = (logLines.length - _recentLogLineCount).clamp(
-      0,
-      logLines.length,
-    );
-    final included = logLines.length < _recentLogLineCount
-        ? logLines.length
-        : _recentLogLineCount;
-    final logTail = logLines
-        .skip(skipped)
-        .map((entry) => entry.formattedText)
-        .join('\n');
-    return 'Error at ${DateTime.now().toIso8601String()}:\n\n'
-        '$errorMessage\n\n'
-        '--- Recent log ($included lines) ---\n'
-        '$logTail';
   }
 }

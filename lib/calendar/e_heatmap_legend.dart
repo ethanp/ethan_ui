@@ -13,7 +13,7 @@ class const EHeatmapLegend({required final EHeatmapScale scale})
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(scale.legendTitle, style: EText.caption),
+        Text(scale.legendTitle, style: EText.caption.inChartFont),
         ELayout.vSpace.sm,
         Row(
           children: EHeatmapIntensity.values.mapL(

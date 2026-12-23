@@ -31,3 +31,19 @@ flutter:
     - family: Fraunces
       fonts:
         - asset: fonts/Fraunces-Variable.ttf
+    # Source Sans Pro (SIL OFL, fonts/SourceSansPro-OFL.txt): general text.
+    - family: SourceSansPro
+      fonts:
+        - asset: fonts/SourceSansPro-Regular.ttf
+        - asset: fonts/SourceSansPro-SemiBold.ttf
+          weight: 600
+        - asset: fonts/SourceSansPro-Bold.ttf
+          weight: 700
+        - asset: fonts/SourceSansPro-Italic.ttf
+          style: italic
+        - asset: fonts/SourceSansPro-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+        - asset: fonts/SourceSansPro-BoldItalic.ttf
+          weight: 700
+          style: italic

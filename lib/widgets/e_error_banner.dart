@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app_launch/app_error.dart';
 import '../app_launch/error_bus.dart';
 import 'error_snack_bar.dart';
 
@@ -26,9 +27,9 @@ class const EErrorBanner({
 }
 
 class _EErrorBannerState() extends State<EErrorBanner> {
-  StreamSubscription<String>? _errorBusSubscription;
-  final List<String> _waitingErrors = [];
-  final Set<String> _dismissedErrors = {};
+  StreamSubscription<AppError>? _errorBusSubscription;
+  final List<AppError> _waitingErrors = [];
+  final Set<String> _dismissedMessages = {};
 
   /// `MaterialApp.builder` sits above the navigator's overlay, and the
   /// toast's selectable text needs one.
@@ -65,7 +66,7 @@ class _EErrorBannerState() extends State<EErrorBanner> {
       child: SafeArea(
         top: false,
         child: ErrorSnackBar(
-          message: _waitingErrors.first,
+          error: _waitingErrors.first,
           moreErrorCount: _waitingErrors.length - 1,
           emailSubject: widget.emailSubject,
           onDismiss: _dismissCurrentError,
@@ -74,16 +75,18 @@ class _EErrorBannerState() extends State<EErrorBanner> {
     );
   }
 
-  void _showError(String error) {
-    if (_waitingErrors.contains(error)) return;
-    if (_dismissedErrors.contains(error)) return;
+  void _showError(AppError error) {
+    if (_waitingErrors.any((waiting) => waiting.message == error.message)) {
+      return;
+    }
+    if (_dismissedMessages.contains(error.message)) return;
     _waitingErrors.add(error);
-    _logger.error(error);
+    _logger.error(error.message);
     _toastEntry.markNeedsBuild();
   }
 
   void _dismissCurrentError() {
-    _dismissedErrors.add(_waitingErrors.removeAt(0));
+    _dismissedMessages.add(_waitingErrors.removeAt(0).message);
     _toastEntry.markNeedsBuild();
   }
 }

@@ -80,8 +80,7 @@ class const _ETabButton({
           Text(
             tab.label,
             style: EText.body.tiny.copyWith(
-              fontWeight: FontWeight.w500,
-              letterSpacing: -0.24,
+              fontWeight: EText.emphasisWeight,
               height: 1,
               color: color,
             ),

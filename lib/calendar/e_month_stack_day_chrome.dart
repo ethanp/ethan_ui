@@ -3,6 +3,7 @@ import 'package:ethan_utils/ethan_utils.dart';
 
 import '../theme/e_colors.dart';
 import '../theme/e_heatmap_intensity.dart';
+import '../theme/e_text.dart';
 import 'e_calendar_day_presentation.dart';
 import 'e_month_stack_metrics.dart';
 
@@ -73,7 +74,7 @@ class const EMonthStackDayChrome({
               color: visual.ink.withValues(
                 alpha: visual is ECalendarDayEmpty ? 1 : 0.7,
               ),
-            ),
+            ).inChartFont,
           ),
         ),
         if (presentation.secondaryLabel != null)
@@ -87,7 +88,7 @@ class const EMonthStackDayChrome({
                 fontSize: 11,
                 fontWeight: FontWeight.w300,
                 color: visual.ink,
-              ),
+              ).inChartFont,
             ),
           ),
         if (presentation.markers.isNotEmpty)
@@ -104,7 +105,7 @@ class const EMonthStackDayChrome({
                       fontSize: 7,
                       fontWeight: FontWeight.w700,
                       color: visual.ink.withValues(alpha: 0.8),
-                    ),
+                    ).inChartFont,
                   ),
                 ),
               ),

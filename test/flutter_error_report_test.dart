@@ -29,6 +29,12 @@ void main() {
     expect(report, startsWith('RenderFlex overflowed 50 px at the right'));
     expect(report, contains('space: 50 px wide available, 100 px needed'));
     expect(report, contains('widgets: Row ← SizedBox'));
+    expect(
+      report,
+      matches(
+        RegExp(r'source: Row \(\S*flutter_error_report_test\.dart:\d+:\d+\)'),
+      ),
+    );
     expect(report, isNot(contains('Consider applying')));
     expect(report, isNot(contains('BoxConstraints')));
   });

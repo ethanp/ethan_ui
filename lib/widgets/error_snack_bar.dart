@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../app_launch/app_error.dart';
 import '../theme/e_colors.dart';
 import '../theme/e_layout.dart';
 import '../theme/e_text.dart';
 import 'error_report_mail.dart';
 
 class const ErrorSnackBar({
-  required final String message,
+  required final AppError error,
   final String emailSubject = 'App error',
   final String emailAddress = ErrorReportMail.address,
   final VoidCallback? onDismiss,
@@ -82,7 +83,7 @@ class const ErrorSnackBar({
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 160),
       child: SingleChildScrollView(
-        child: SelectableText(message, style: EText.caption.secondary),
+        child: SelectableText(error.message, style: EText.caption.secondary),
       ),
     );
   }
@@ -107,7 +108,7 @@ class const ErrorSnackBar({
           ),
           onPressed: () => ErrorReportMail.openCompose(
             subject: emailSubject,
-            body: ErrorReportMail.bodyWithRecentLogs(message),
+            body: error.report(title: emailSubject),
             emailAddress: emailAddress,
           ),
           child: const Text('Email to me'),
@@ -116,7 +117,9 @@ class const ErrorSnackBar({
           style: buttonStyle.copyWith(
             backgroundColor: const WidgetStatePropertyAll(EColors.surface),
           ),
-          onPressed: () => Clipboard.setData(ClipboardData(text: message)),
+          onPressed: () => Clipboard.setData(
+            ClipboardData(text: error.report(title: emailSubject)),
+          ),
           child: const Text('Copy'),
         ),
         if (onDismiss != null)

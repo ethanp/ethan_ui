@@ -30,10 +30,10 @@ class FlutterErrorReport(
   /// rest only repeats framework scaffolding.
   static const _nearestWidgetCount = 4;
 
-  /// `Row:file:///Users/x/Active/Flutter/finances/lib/a.dart:43:12`.
+  /// `Row:file:///Users/x/Active/Flutter/finances/lib/a.dart:43:12`, which
+  /// Flutter prints after the widget's name on the same line.
   static final _widgetSourcePattern = RegExp(
-    r'^\s*(\w+):(?:file://)?(?:.*/Flutter/)?(\S+?)\.?$',
-    multiLine: true,
+    r'(\w+):file://(?:\S*/Flutter/)?(\S+\.dart:\d+:\d+)',
   );
 
   String get text {
@@ -109,17 +109,14 @@ class FlutterErrorReport(
 
   /// `source: Row (finances/lib/x.dart:43:12)` for the widget Flutter
   /// names after `The relevant error-causing widget was:`. Null when the app
-  /// was not launched with widget creation locations (release builds, tests).
+  /// was not launched with widget creation locations (release builds).
   String? _errorCausingWidgetSourceLine(List<DiagnosticsNode> diagnostics) {
-    final int introIndex = diagnostics.indexWhere(
-      (node) => node.toString().contains('relevant error-causing widget'),
-    );
-    if (introIndex < 0) return null;
+    final DiagnosticsNode? errorCausingWidget = diagnostics
+        .where((node) => node.name == 'The relevant error-causing widget was')
+        .firstOrNull;
+    if (errorCausingWidget == null) return null;
     final RegExpMatch? widgetSource = _widgetSourcePattern.firstMatch(
-      diagnostics
-          .skip(introIndex + 1)
-          .map((node) => node.toStringDeep())
-          .join('\n'),
+      errorCausingWidget.toStringDeep(),
     );
     if (widgetSource == null) return null;
     return '  source: ${widgetSource[1]} (${widgetSource[2]})';

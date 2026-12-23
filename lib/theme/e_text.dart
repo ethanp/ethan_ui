@@ -7,16 +7,24 @@ import 'e_colors.dart';
 import 'e_layout.dart';
 
 abstract final class EText() {
-  static String? get _appleSystemSansFamily {
+  /// The family of the app's general text: Source Sans Pro, bundled with
+  /// ethan_ui. Spelled with its package path rather than passed as `package:`,
+  /// which [TextStyle.copyWith] would also prefix onto any family a caller
+  /// swaps in (monospace, the chart font).
+  static const proseFamily = 'packages/ethan_ui/SourceSansPro';
+
+  /// The weight that sets a name or control apart from the details beside it.
+  /// Source Sans Pro has no 500: asking for it draws Regular.
+  static const emphasisWeight = FontWeight.w600;
+
+  /// San Francisco, for charts and diagrams ([ETextStyleModifiers.inChartFont]).
+  static String? get _chartFamily {
     if (kIsWeb) return null;
     if (Platform.isIOS || Platform.isMacOS) return 'CupertinoSystemText';
     return null;
   }
 
-  static const _appleSystemSansFallback = [
-    '.AppleSystemUIFont',
-    '.SF Pro Text',
-  ];
+  static const _chartFamilyFallback = ['.AppleSystemUIFont', '.SF Pro Text'];
 
   static const _ibmPlexMonoFamily = 'IBMPlexMono';
   static const _frauncesFamily = 'Fraunces';
@@ -106,7 +114,7 @@ abstract final class EText() {
     textBaseline: TextBaseline.alphabetic,
   );
 
-  static TextStyle _consoleSans({
+  static TextStyle _proseSans({
     required FontWeight fontWeight,
     required Color color,
     required double height,
@@ -114,10 +122,7 @@ abstract final class EText() {
   }) => TextStyle(
     inherit: false,
     decoration: TextDecoration.none,
-    fontFamily: _appleSystemSansFamily,
-    fontFamilyFallback: _appleSystemSansFamily == null
-        ? null
-        : _appleSystemSansFallback,
+    fontFamily: proseFamily,
     fontWeight: fontWeight,
     color: color,
     height: height,
@@ -135,7 +140,7 @@ abstract final class EText() {
 }
 
 class const _EHeadlineScale() {
-  TextStyle get _base => EText._consoleSans(
+  TextStyle get _base => EText._proseSans(
     fontWeight: FontWeight.w600,
     color: EColors.textPrimary,
     height: 1.3,
@@ -159,7 +164,7 @@ class const _EHeadlineScale() {
 }
 
 class const _EBodyScale() {
-  TextStyle get _base => EText._consoleSans(
+  TextStyle get _base => EText._proseSans(
     fontWeight: FontWeight.w400,
     color: EColors.textPrimary,
     height: 1.5,
@@ -177,8 +182,8 @@ class const _EBodyScale() {
 }
 
 class const _ELabelScale() {
-  TextStyle get _base => EText._consoleSans(
-    fontWeight: FontWeight.w500,
+  TextStyle get _base => EText._proseSans(
+    fontWeight: EText.emphasisWeight,
     color: EColors.textPrimary,
     height: 1.4,
     letterSpacing: 0.1,
@@ -209,4 +214,14 @@ extension ETextStyleModifiers on TextStyle {
 
   TextStyle get semibold => weight(FontWeight.w600);
   TextStyle get bold => weight(FontWeight.bold);
+
+  /// Text drawn as part of a chart, calendar heatmap, axis, legend, tooltip
+  /// or technical diagram, which stays in San Francisco. A chart card's title
+  /// and explanatory sentences are general text and do not take this.
+  TextStyle get inChartFont => copyWith(
+    fontFamily: EText._chartFamily,
+    fontFamilyFallback: EText._chartFamily == null
+        ? null
+        : EText._chartFamilyFallback,
+  );
 }
