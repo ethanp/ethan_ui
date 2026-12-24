@@ -1,3 +1,4 @@
+import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
@@ -9,12 +10,19 @@ import 'e_surface.dart';
 class const ESegment({
   required final IconData icon,
   required final String label,
+
+  /// How many things in this segment need attention, drawn as a red
+  /// badge after the label, or beside an icon that sits above it. Zero draws
+  /// no badge.
+  final int alertCount = 0,
 });
 
 /// Compact frosted segmented control for companion bars.
 ///
 /// When [expand] is true (default), segments share the parent width equally —
-/// use in bottom bars. When false, the control sizes to its labels.
+/// use in bottom bars. When a label would not fit beside its icon, every icon
+/// goes above its label. When [expand] is false, the control sizes to its
+/// labels.
 class const ESegmentedControl({
   super.key,
   required final List<ESegment> segments,
@@ -31,38 +39,80 @@ class const ESegmentedControl({
       kind: ESurfaceKind.inset,
       padding: const EdgeInsets.all(ELayout.spaceXs),
       borderRadius: ELayout.borderRadiusLg,
-      child: Row(
-        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          for (var index = 0; index < segments.length; index++)
-            if (expand)
-              Expanded(
-                child: _SegmentButton(
-                  segment: segments[index],
-                  selected: selectedIndex == index,
-                  expand: true,
-                  onActivated: () => onSelected(index),
+      child: expand
+          ? LayoutBuilder(
+              builder: (context, constraints) => Row(
+                children: _segmentButtons(
+                  iconAboveLabel: !_labelsFitBesideIcons(
+                    context,
+                    segmentWidth: constraints.maxWidth / segments.length,
+                  ),
                 ),
-              )
-            else
-              _SegmentButton(
-                segment: segments[index],
-                selected: selectedIndex == index,
-                expand: false,
-                onActivated: () => onSelected(index),
               ),
-        ],
-      ),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: _segmentButtons(iconAboveLabel: false),
+            ),
     );
   }
+
+  bool _labelsFitBesideIcons(
+    BuildContext context, {
+    required double segmentWidth,
+  }) {
+    final double widestLabel = segments
+        .map((segment) => segment.label)
+        .widestLaidOutWidth(
+          EText.section,
+          textScaler: MediaQuery.textScalerOf(context),
+        );
+    return widestLabel <=
+        segmentWidth -
+            _SegmentButton.horizontalPadding * 2 -
+            _SegmentButton.iconSize -
+            ELayout.spaceSm -
+            (segments.any((segment) => segment.alertCount > 0)
+                ? _SegmentButton.alertBadgeRoom
+                : 0);
+  }
+
+  List<Widget> _segmentButtons({required bool iconAboveLabel}) => [
+    for (final (index, segment) in segments.indexed)
+      if (expand)
+        Expanded(
+          child: _segmentButton(index, segment, iconAboveLabel: iconAboveLabel),
+        )
+      else
+        _segmentButton(index, segment, iconAboveLabel: iconAboveLabel),
+  ];
+
+  Widget _segmentButton(
+    int index,
+    ESegment segment, {
+    required bool iconAboveLabel,
+  }) => _SegmentButton(
+    segment: segment,
+    selected: selectedIndex == index,
+    expand: expand,
+    iconAboveLabel: iconAboveLabel,
+    onActivated: () => onSelected(index),
+  );
 }
 
 class const _SegmentButton({
   required final ESegment segment,
   required final bool selected,
   required final bool expand,
+  required final bool iconAboveLabel,
   required final VoidCallback onActivated,
 }) extends StatelessWidget {
+  static const iconSize = 18.0;
+  static const horizontalPadding = 10.0;
+
+  /// A two-digit badge and the gap before it.
+  static const alertBadgeRoom = 32.0;
+
   @override
   Widget build(BuildContext context) {
     final label = Text(
@@ -84,30 +134,66 @@ class const _SegmentButton({
           duration: EMotion.standard,
           curve: EMotion.curve,
           width: expand ? double.infinity : null,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          padding: iconAboveLabel
+              ? const EdgeInsets.symmetric(horizontal: 4, vertical: 6)
+              : const EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                  vertical: 10,
+                ),
           decoration: BoxDecoration(
             color: selected
                 ? EColors.accent.withValues(alpha: 0.22)
                 : Colors.transparent,
             borderRadius: ELayout.borderRadiusMd,
           ),
-          child: Row(
-            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                segment.icon,
-                size: 18,
-                color: selected ? EColors.accentGlow : EColors.textMuted,
-              ),
-              ELayout.hSpace.sm,
-              if (expand) Flexible(child: label) else label,
-            ],
-          ),
+          child: iconAboveLabel
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        _icon(),
+                        if (segment.alertCount > 0)
+                          Positioned(
+                            left: iconSize,
+                            top: -4,
+                            child: _alertBadge(),
+                          ),
+                      ],
+                    ),
+                    label,
+                  ],
+                )
+              : Row(
+                  mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _icon(),
+                    ELayout.hSpace.sm,
+                    if (expand) Flexible(child: label) else label,
+                    if (segment.alertCount > 0) ...[
+                      ELayout.hSpace.sm,
+                      _alertBadge(),
+                    ],
+                  ],
+                ),
         ),
       ),
     );
   }
+
+  Widget _icon() => Icon(
+    segment.icon,
+    size: iconSize,
+    color: selected ? EColors.accentGlow : EColors.textMuted,
+  );
+
+  Widget _alertBadge() => Badge.count(
+    count: segment.alertCount,
+    backgroundColor: EColors.danger,
+    textColor: EColors.background,
+  );
 }
 
 /// Frosted bottom bar wrapping a centered [ESegmentedControl].

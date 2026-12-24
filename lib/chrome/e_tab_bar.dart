@@ -5,7 +5,24 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/e_colors.dart';
 import '../theme/e_text.dart';
 
-class const ETab({required final IconData icon, required final String label});
+class const ETab({
+  required final IconData icon,
+  required final String label,
+  final ETabBadge? badge,
+});
+
+/// Why a tab's badge is there, which sets its color.
+enum ETabBadgeMeaning({required final Color color}) {
+  inProgress(color: EColors.accent),
+  needsAttention(color: EColors.danger),
+}
+
+/// How many things wait in a tab, drawn on the corner of its icon. A zero
+/// [count] draws nothing.
+class const ETabBadge({
+  required final int count,
+  required final ETabBadgeMeaning meaning,
+});
 
 class const ETabBar({
   super.key,
@@ -72,11 +89,7 @@ class const _ETabButton({
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Expanded(
-            child: Center(
-              child: Icon(tab.icon, size: ETabBar.iconSize, color: color),
-            ),
-          ),
+          Expanded(child: Center(child: _iconWithBadge(color))),
           Text(
             tab.label,
             style: EText.body.tiny.copyWith(
@@ -88,6 +101,27 @@ class const _ETabButton({
           const SizedBox(height: 6),
         ],
       ),
+    );
+  }
+
+  Widget _iconWithBadge(Color iconColor) {
+    final icon = Icon(tab.icon, size: ETabBar.iconSize, color: iconColor);
+    final ETabBadge? badge = tab.badge;
+    if (badge == null || badge.count == 0) return icon;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        icon,
+        Positioned(
+          left: ETabBar.iconSize - 8,
+          top: -3,
+          child: Badge.count(
+            count: badge.count,
+            backgroundColor: badge.meaning.color,
+            textColor: EColors.background,
+          ),
+        ),
+      ],
     );
   }
 }
