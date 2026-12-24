@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:ethan_utils/ethan_utils.dart';
 
 /// How tall a value is on a chart: nice ticks, clock-minute ticks, minute-total
@@ -107,11 +109,32 @@ class const EChartValueScale({
     return ((value - min) / span).clamp(0.0, 1.0);
   }
 
+  /// [value] as an axis label: whole values without decimals, the rest with as
+  /// many as it takes to tell neighboring [ticks] apart (at least one).
   String caption(double value) {
     final number = value == value.roundToDouble()
         ? value.toStringAsFixed(0)
-        : value.toStringAsFixed(1);
+        : value.toStringAsFixed(_decimalsThatWriteTheTickStep);
     return '$number$tickSuffix';
+  }
+
+  /// Enough decimals to write the smallest step between ticks exactly (0.05
+  /// takes 2). A step with no short exact form, like 1/3, stops at two
+  /// significant digits.
+  int get _decimalsThatWriteTheTickStep {
+    var smallestStep = double.infinity;
+    for (var tickIndex = 1; tickIndex < ticks.length; tickIndex++) {
+      final double step = (ticks[tickIndex] - ticks[tickIndex - 1]).abs();
+      if (step > 0) smallestStep = math.min(smallestStep, step);
+    }
+    if (smallestStep >= 1) return 1;
+    final int twoSignificantDigits =
+        1 - (math.log(smallestStep) / math.ln10).floor();
+    for (var decimals = 1; decimals < twoSignificantDigits; decimals++) {
+      final double scaledStep = smallestStep * math.pow(10, decimals);
+      if ((scaledStep - scaledStep.round()).abs() < 1e-6) return decimals;
+    }
+    return twoSignificantDigits;
   }
 
   @override
