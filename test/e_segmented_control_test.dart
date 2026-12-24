@@ -28,7 +28,10 @@ void main() {
                 ESegment(
                   icon: Icons.history,
                   label: 'History',
-                  alertCount: alertCount,
+                  badge: ETabBadge(
+                    count: alertCount,
+                    meaning: ETabBadgeMeaning.needsAttention,
+                  ),
                 ),
                 const ESegment(icon: Icons.storage, label: 'Backups'),
               ],

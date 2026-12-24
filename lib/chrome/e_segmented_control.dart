@@ -1,6 +1,7 @@
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'e_tab_bar.dart';
 import '../theme/e_colors.dart';
 import '../theme/e_layout.dart';
 import '../theme/e_motion.dart';
@@ -11,11 +12,11 @@ class const ESegment({
   required final IconData icon,
   required final String label,
 
-  /// How many things in this segment need attention, drawn as a red
-  /// badge after the label, or beside an icon that sits above it. Zero draws
-  /// no badge.
-  final int alertCount = 0,
-});
+  /// Drawn after the label, or beside an icon that sits above it.
+  final ETabBadge? badge,
+}) {
+  bool get hasBadge => (badge?.count ?? 0) > 0;
+}
 
 /// Compact frosted segmented control for companion bars.
 ///
@@ -72,8 +73,8 @@ class const ESegmentedControl({
             _SegmentButton.horizontalPadding * 2 -
             _SegmentButton.iconSize -
             ELayout.spaceSm -
-            (segments.any((segment) => segment.alertCount > 0)
-                ? _SegmentButton.alertBadgeRoom
+            (segments.any((segment) => segment.hasBadge)
+                ? _SegmentButton.badgeRoom
                 : 0);
   }
 
@@ -111,7 +112,7 @@ class const _SegmentButton({
   static const horizontalPadding = 10.0;
 
   /// A two-digit badge and the gap before it.
-  static const alertBadgeRoom = 32.0;
+  static const badgeRoom = 32.0;
 
   @override
   Widget build(BuildContext context) {
@@ -154,11 +155,11 @@ class const _SegmentButton({
                       clipBehavior: Clip.none,
                       children: [
                         _icon(),
-                        if (segment.alertCount > 0)
+                        if (segment.hasBadge)
                           Positioned(
                             left: iconSize,
                             top: -4,
-                            child: _alertBadge(),
+                            child: _badge(),
                           ),
                       ],
                     ),
@@ -172,9 +173,9 @@ class const _SegmentButton({
                     _icon(),
                     ELayout.hSpace.sm,
                     if (expand) Flexible(child: label) else label,
-                    if (segment.alertCount > 0) ...[
+                    if (segment.hasBadge) ...[
                       ELayout.hSpace.sm,
-                      _alertBadge(),
+                      _badge(),
                     ],
                   ],
                 ),
@@ -189,9 +190,9 @@ class const _SegmentButton({
     color: selected ? EColors.accentGlow : EColors.textMuted,
   );
 
-  Widget _alertBadge() => Badge.count(
-    count: segment.alertCount,
-    backgroundColor: EColors.danger,
+  Widget _badge() => Badge.count(
+    count: segment.badge!.count,
+    backgroundColor: segment.badge!.meaning.color,
     textColor: EColors.background,
   );
 }
