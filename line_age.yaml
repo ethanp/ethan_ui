@@ -1,0 +1,34 @@
+# What Line age in Workbench counts in this repo, by what the code is for.
+# Only the paths listed here count, and each file goes to the first match.
+user_code:
+  Tests:
+    - test
+  Charts:
+    - lib/chart
+    - lib/theme/e_chart_*
+  Calendars:
+    - lib/calendar
+    - lib/theme/e_heatmap_intensity.dart
+  Errors and logs:
+    - lib/app_launch
+    - lib/widgets/*error*
+    - lib/widgets/*log*
+    - lib/chrome/e_error_card.dart
+  Lock and privacy:
+    - lib/chrome/*lock*
+    - lib/chrome/*privacy*
+  Screen chrome:
+    - lib/chrome
+  Layout:
+    - lib/layout
+  Theme:
+    - lib/theme
+    - shaders
+  Widgets:
+    - lib/widgets
+  Test helpers for the apps:
+    - lib/testing
+    - lib/testing.dart
+  Everything else:
+    - lib
+    - scripts
