@@ -12,6 +12,9 @@ import 'e_chart_series.dart';
 import 'e_chart_value_scale.dart';
 
 /// A dated value chart: series, optional annotations, tap and hover.
+///
+/// The value axis is drawn on both sides, each [leftPadding] wide, so recent
+/// values on the right can be read off the nearer one.
 class const EChart<T extends Object>({
   super.key,
   required final List<EChartSeries<T>> series,
@@ -23,7 +26,6 @@ class const EChart<T extends Object>({
   final void Function(EChartSelectedPoint<T>? point)? onPointSelected,
   final void Function(EChartSelectedPoint<T>? point)? onHoveredPoint,
   final double leftPadding = 36,
-  final double rightPadding = 8,
   final double topPadding = 8,
   final double bottomPadding = 22,
   final bool paintsValueTicks = true,
@@ -46,7 +48,6 @@ class _EChartState<T extends Object>() extends State<EChart<T>> {
           end: widget.end,
           valueScale: widget.valueScale,
           leftPadding: widget.leftPadding,
-          rightPadding: widget.rightPadding,
           topPadding: widget.topPadding,
           bottomPadding: widget.bottomPadding,
           dateFocus: widget.dateFocus,

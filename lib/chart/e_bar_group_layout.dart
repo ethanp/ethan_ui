@@ -33,12 +33,13 @@ class const EPlacedBarSegment<T extends Object>({
 ///
 /// Groups split the plot width evenly. Inside a group, bars fill
 /// [_barFillOfGroup] of the slot, so groups stay visibly apart.
+///
+/// [leftPadding] is kept free on the right too, for the repeated value axis.
 class EBarGroupLayout<T extends Object>({
   required final Size size,
   required final List<EBarGroup<T>> groups,
   required final EChartValueScale valueScale,
   final double leftPadding = 36,
-  final double rightPadding = 8,
   final double topPadding = 8,
   final double bottomPadding = 22,
 }) {
@@ -46,7 +47,7 @@ class EBarGroupLayout<T extends Object>({
   static const _gapBetweenBars = 1.0;
 
   late final double left = leftPadding;
-  late final double right = size.width - rightPadding;
+  late final double right = size.width - leftPadding;
   late final double top = topPadding;
   late final double bottom = size.height - bottomPadding;
   late final double width = math.max(0.0, right - left);

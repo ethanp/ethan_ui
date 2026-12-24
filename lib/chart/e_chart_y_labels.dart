@@ -6,16 +6,24 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/e_chart_axis.dart';
 import 'e_chart_value_scale.dart';
 
-/// Left-side value ticks that stay put while the plot scrolls.
+/// Which side of the plot the captions sit on; they hug the plot's edge.
+enum EChartYLabelsSide() {
+  left,
+  right,
+}
+
+/// Value ticks that stay put while the plot scrolls. Place one on each
+/// [side] of the plot, so recent values can be read off the right.
 class const EChartYLabels({
   required final EChartValueScale scale,
   required final double height,
   final double topPadding = 0,
   final double bottomPadding = 0,
   final double width = 36,
+  final EChartYLabelsSide side = EChartYLabelsSide.left,
   final String Function(double value)? formatTick,
 }) extends StatelessWidget {
-  static const _captionTrailingPad = 4.0;
+  static const _gapBesidePlot = 4.0;
 
   static double gutterWidthFor({
     required EChartValueScale scale,
@@ -27,7 +35,7 @@ class const EChartYLabels({
     );
     return math.max(
       minWidth,
-      captions.widestLaidOutWidth(EChartAxis.tickLabel) + _captionTrailingPad,
+      captions.widestLaidOutWidth(EChartAxis.tickLabel) + _gapBesidePlot,
     );
   }
 
@@ -45,6 +53,7 @@ class const EChartYLabels({
           scale: scale,
           topPadding: topPadding,
           bottomPadding: bottomPadding,
+          side: side,
           formatTick: formatTick,
         ),
       ),
@@ -56,6 +65,7 @@ class const _EChartYLabelsPainter({
   required final EChartValueScale scale,
   required final double topPadding,
   required final double bottomPadding,
+  required final EChartYLabelsSide side,
   required final String Function(double value)? formatTick,
 }) extends CustomPainter {
   @override
@@ -68,7 +78,6 @@ class const _EChartYLabelsPainter({
           text: formatTick?.call(tick) ?? scale.caption(tick),
           style: EChartAxis.tickLabel,
         ),
-        textAlign: TextAlign.right,
         textDirection: TextDirection.ltr,
         maxLines: 1,
       )..layout();
@@ -76,10 +85,12 @@ class const _EChartYLabelsPainter({
           topPadding +
           (1 - scale.fractionFromBottom(tick)) * plotHeight -
           textPainter.height / 2;
-      textPainter.paint(
-        canvas,
-        Offset(size.width - textPainter.width - 4, tickY),
-      );
+      final captionX = switch (side) {
+        EChartYLabelsSide.left =>
+          size.width - textPainter.width - EChartYLabels._gapBesidePlot,
+        EChartYLabelsSide.right => EChartYLabels._gapBesidePlot,
+      };
+      textPainter.paint(canvas, Offset(captionX, tickY));
     }
   }
 
@@ -88,6 +99,7 @@ class const _EChartYLabelsPainter({
     return oldDelegate.scale != scale ||
         oldDelegate.topPadding != topPadding ||
         oldDelegate.bottomPadding != bottomPadding ||
+        oldDelegate.side != side ||
         oldDelegate.formatTick != formatTick;
   }
 }

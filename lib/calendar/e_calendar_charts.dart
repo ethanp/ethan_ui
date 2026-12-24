@@ -254,14 +254,7 @@ class const _DatedPlotRow({
   Widget build(BuildContext context) {
     return Row(
       children: [
-        EChartYLabels(
-          scale: valueScale,
-          height: height,
-          width: yGutterWidth,
-          topPadding: topPadding,
-          bottomPadding: bottomPadding,
-          formatTick: formatY,
-        ),
+        _valueTicks(EChartYLabelsSide.left),
         Expanded(
           child: EChart<DateTime>(
             key: chartKey,
@@ -275,7 +268,20 @@ class const _DatedPlotRow({
             series: series,
           ),
         ),
+        _valueTicks(EChartYLabelsSide.right),
       ],
+    );
+  }
+
+  Widget _valueTicks(EChartYLabelsSide side) {
+    return EChartYLabels(
+      scale: valueScale,
+      side: side,
+      height: height,
+      width: yGutterWidth,
+      topPadding: topPadding,
+      bottomPadding: bottomPadding,
+      formatTick: formatY,
     );
   }
 }

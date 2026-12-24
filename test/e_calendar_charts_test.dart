@@ -31,7 +31,7 @@ void main() {
     );
 
     expect(find.byType(EChart<DateTime>), findsOneWidget);
-    expect(find.byType(EChartYLabels), findsOneWidget);
+    expect(find.byType(EChartYLabels), findsNWidgets(2));
 
     final rollingLoadTop = tester.getTopLeft(find.byType(EChart<DateTime>)).dy;
     final scrubberTop = tester

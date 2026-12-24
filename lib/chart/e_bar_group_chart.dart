@@ -10,7 +10,8 @@ import 'e_chart_glaze.dart';
 import 'e_chart_value_scale.dart';
 
 /// Category bar chart: each [EBarGroup] is a label with bars side by side,
-/// and each bar stacks its segments.
+/// and each bar stacks its segments. The value axis is drawn on both sides,
+/// each [leftPadding] wide.
 ///
 /// Hovering (mouse) or tapping (touch) focuses the nearest segment in that
 /// bar's column: it is outlined, the rest dim, and
@@ -93,6 +94,7 @@ class const _EBarGroupPainter<T extends Object>({
 }) extends CustomPainter {
   static const _dimmedAlpha = 0.3;
   static const _minLabelGap = 8.0;
+  static const _valueCaptionGap = 6.0;
   static const groupLabelTopGap = 5.0;
 
   static TextPainter axisLabelPainter(String label) => TextPainter(
@@ -123,12 +125,14 @@ class const _EBarGroupPainter<T extends Object>({
         );
       }
       final tickPainter = axisLabelPainter(formatTick(tick));
+      final captionTop = tickY - tickPainter.height / 2;
       tickPainter.paint(
         canvas,
-        Offset(
-          layout.left - tickPainter.width - 6,
-          tickY - tickPainter.height / 2,
-        ),
+        Offset(layout.left - tickPainter.width - _valueCaptionGap, captionTop),
+      );
+      tickPainter.paint(
+        canvas,
+        Offset(layout.right + _valueCaptionGap, captionTop),
       );
     }
   }

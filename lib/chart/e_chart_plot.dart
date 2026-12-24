@@ -7,20 +7,23 @@ import 'e_chart_date_focus.dart';
 import 'e_chart_value_scale.dart';
 
 /// The rectangle where dates run left-to-right and values run up.
+///
+/// The right padding matches [leftPadding] unless given, which leaves room for
+/// the value captions that [EChartChrome] repeats on the right.
 class EChartPlot({
   required Size size,
   required final DateTime start,
   required final DateTime end,
   required final EChartValueScale valueScale,
   final double leftPadding = 36,
-  final double rightPadding = 8,
+  double? rightPadding,
   final double topPadding = 8,
   final double bottomPadding = 22,
   final EChartDateFocus? dateFocus,
 }) {
   this {
     left = leftPadding;
-    right = size.width - rightPadding;
+    right = size.width - (rightPadding ?? leftPadding);
     top = topPadding;
     bottom = size.height - bottomPadding;
     width = right - left;

@@ -203,13 +203,7 @@ class _EDaySoFarVersusWindowChartState()
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          EChartYLabels(
-            scale: scale,
-            height: EDaySoFarVersusWindowChart.plotHeight,
-            topPadding: EDaySoFarVersusWindowChart.plotTopPadding,
-            bottomPadding: EDaySoFarVersusWindowChart.plotBottomPadding,
-            formatTick: (value) => widget.formatMeasure(_oneDecimal(value)),
-          ),
+          _valueTicks(scale, EChartYLabelsSide.left),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -234,8 +228,20 @@ class _EDaySoFarVersusWindowChartState()
               },
             ),
           ),
+          _valueTicks(scale, EChartYLabelsSide.right),
         ],
       ),
+    );
+  }
+
+  Widget _valueTicks(EChartValueScale scale, EChartYLabelsSide side) {
+    return EChartYLabels(
+      scale: scale,
+      side: side,
+      height: EDaySoFarVersusWindowChart.plotHeight,
+      topPadding: EDaySoFarVersusWindowChart.plotTopPadding,
+      bottomPadding: EDaySoFarVersusWindowChart.plotBottomPadding,
+      formatTick: (value) => widget.formatMeasure(_oneDecimal(value)),
     );
   }
 
@@ -245,8 +251,8 @@ class _EDaySoFarVersusWindowChartState()
   }
 
   int _minuteForX(double x, double width) {
-    const left = 1.0;
-    final right = width - 10;
+    const left = _PlotFrame.sideInset;
+    final right = width - _PlotFrame.sideInset;
     final span = right - left;
     if (span <= 0) return 0;
     final fraction = ((x - left) / span).clamp(0.0, 1.0);
@@ -322,11 +328,13 @@ class _DaySoFarVersusWindowPainter({
     final axisPaint = Paint()
       ..color = EChartAxis.plotEdge
       ..strokeWidth = 1;
-    canvas.drawLine(
-      Offset(plot.left, plot.top),
-      Offset(plot.left, plot.bottom),
-      axisPaint,
-    );
+    for (final edgeX in [plot.left, plot.right]) {
+      canvas.drawLine(
+        Offset(edgeX, plot.top),
+        Offset(edgeX, plot.bottom),
+        axisPaint,
+      );
+    }
     for (final tick in scale.ticks) {
       if (tick == scale.min) continue;
       final tickY = plot.yForQuantity(tick);
@@ -480,8 +488,10 @@ class _PlotFrame({
   required final Size size,
   required final EChartValueScale scale,
 }) {
-  late final double left = 1;
-  late final double right = size.width - 10;
+  static const sideInset = 1.0;
+
+  late final double left = sideInset;
+  late final double right = size.width - sideInset;
   late final double top = EDaySoFarVersusWindowChart.plotTopPadding;
   late final double bottom =
       size.height - EDaySoFarVersusWindowChart.plotBottomPadding;

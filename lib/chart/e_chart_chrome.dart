@@ -3,11 +3,14 @@ import 'package:flutter/painting.dart';
 import '../theme/e_chart_axis.dart';
 import 'e_chart_plot.dart';
 
-/// Edges, date ticks, value ticks, and year guides around a plot.
+/// Edges, date ticks, value ticks, and year guides around a plot. The value
+/// axis is the same on the left and the right.
 class const EChartChrome(
   final EChartPlot plot, {
   final bool paintsValueTicks = true,
 }) {
+  static const _valueCaptionGap = 4.0;
+
   void paint(Canvas canvas) {
     paintValueGrid(canvas);
     strokePlotEdges(canvas);
@@ -40,11 +43,13 @@ class const EChartChrome(
       Offset(plot.right, plot.bottom),
       axisPaint,
     );
-    canvas.drawLine(
-      Offset(plot.left, plot.top),
-      Offset(plot.left, plot.bottom),
-      axisPaint,
-    );
+    for (final edgeX in [plot.left, plot.right]) {
+      canvas.drawLine(
+        Offset(edgeX, plot.top),
+        Offset(edgeX, plot.bottom),
+        axisPaint,
+      );
+    }
   }
 
   void paintYearBoundaryGuides(Canvas canvas) {
@@ -120,16 +125,27 @@ class const EChartChrome(
           text: plot.valueScale.caption(tick),
           style: EChartAxis.tickLabel,
         ),
-        textAlign: TextAlign.right,
         textDirection: TextDirection.ltr,
       )..layout();
-      textPainter.paint(
+      paintCaptionBesideBothEdges(
         canvas,
-        Offset(
-          plot.left - textPainter.width - 4,
-          plot.yForValue(tick) - textPainter.height / 2,
-        ),
+        textPainter,
+        top: plot.yForValue(tick) - textPainter.height / 2,
       );
     }
+  }
+
+  /// Paints a laid-out value [caption] outside the plot's left edge and again
+  /// outside its right edge, with its top at [top].
+  void paintCaptionBesideBothEdges(
+    Canvas canvas,
+    TextPainter caption, {
+    required double top,
+  }) {
+    caption.paint(
+      canvas,
+      Offset(plot.left - caption.width - _valueCaptionGap, top),
+    );
+    caption.paint(canvas, Offset(plot.right + _valueCaptionGap, top));
   }
 }
