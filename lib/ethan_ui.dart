@@ -75,6 +75,7 @@ export 'chrome/e_flush_leading_card.dart';
 export 'chrome/e_label_value_table.dart';
 export 'chrome/e_list_row.dart';
 export 'chrome/e_main_tab_screen.dart';
+export 'chrome/e_milestone_strip.dart';
 export 'chrome/e_progress_meter.dart';
 export 'chrome/e_pin_lock_screen.dart';
 export 'chrome/e_privacy_lock_look.dart';
