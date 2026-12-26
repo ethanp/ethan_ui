@@ -11,6 +11,22 @@ class const EShellSidebar({
   required final Widget? child,
 });
 
+/// A notice about the whole app, such as a lost connection, that every
+/// [EScaffoldShell] below shows full width under its app bar. Mount it above
+/// the app's navigator so pushed routes show it too. A [notice] with nothing
+/// to say takes no height.
+class const EShellNotice({
+  super.key,
+  required final Widget notice,
+  required super.child,
+}) extends InheritedWidget {
+  static Widget? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<EShellNotice>()?.notice;
+
+  @override
+  bool updateShouldNotify(EShellNotice oldWidget) => notice != oldWidget.notice;
+}
+
 /// Standard screen shell: dark backdrop lit by a cool teal glow from the top
 /// and a warm ember glow from the lower right, plus a centered content column.
 ///
@@ -54,23 +70,35 @@ class const EScaffoldShell({
             appBar: appBar,
             floatingActionButton: floatingActionButton,
             bottomNavigationBar: bottomBar,
-            body: Align(
-              alignment: Alignment.topCenter,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: contentMaxWidth,
-                      minHeight: constraints.maxHeight,
-                      maxHeight: constraints.maxHeight,
-                    ),
-                    child: _bodyBesideSidebar(context),
-                  );
-                },
-              ),
+            // The notice's slot is always there, so one appearing does not
+            // rebuild the body from scratch.
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                EShellNotice.maybeOf(context) ?? const SizedBox.shrink(),
+                Expanded(child: _centeredBody()),
+              ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _centeredBody() {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: contentMaxWidth,
+              minHeight: constraints.maxHeight,
+              maxHeight: constraints.maxHeight,
+            ),
+            child: _bodyBesideSidebar(context),
+          );
+        },
       ),
     );
   }
