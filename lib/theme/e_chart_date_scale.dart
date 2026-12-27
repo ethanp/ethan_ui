@@ -76,8 +76,8 @@ class EChartDateScale({
       _DateTickCadence.day => _stepDayTicks(),
       _DateTickCadence.week => _weekStartTicks(),
       _DateTickCadence.month => _monthStartTicks(),
-      _DateTickCadence.quarter => _subsample(_quarterMonthTicks()),
-      _DateTickCadence.year => _subsample(_januaryYearTicks()),
+      _DateTickCadence.quarter => _quarterMonthTicks(),
+      _DateTickCadence.year => _evenlySteppedYearTicks(),
     };
   }
 
@@ -144,21 +144,16 @@ class EChartDateScale({
     return ticks;
   }
 
-  List<DateTime> _subsample(List<DateTime> candidates) {
-    if (candidates.length <= 1) return candidates;
-    if (candidates.length <= _tickCount) return candidates;
-
-    final picked = <DateTime>[];
-    final indexStep = (candidates.length - 1) / (_tickCount - 1);
-    for (var pickIndex = 0; pickIndex < _tickCount; pickIndex++) {
-      final candidateIndex = (pickIndex * indexStep).round().clamp(
-        0,
-        candidates.length - 1,
-      );
-      final tick = candidates[candidateIndex];
-      if (picked.isEmpty || picked.last != tick) picked.add(tick);
-    }
-    return picked;
+  /// Every year, or every second, third and so on when there are too many to
+  /// label. The step is the same throughout, so a gap never reads as a missing
+  /// year, and counting back from the newest keeps that one labeled.
+  List<DateTime> _evenlySteppedYearTicks() {
+    final List<DateTime> januaries = _januaryYearTicks();
+    final int yearStep = math.max(1, (januaries.length / _tickCount).ceil());
+    return [
+      for (var index = 0; index < januaries.length; index++)
+        if ((januaries.length - 1 - index) % yearStep == 0) januaries[index],
+    ];
   }
 
   String _monthCaption(DateTime date) {

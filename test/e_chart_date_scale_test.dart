@@ -20,6 +20,22 @@ void main() {
       expect(scale.caption(DateTime(2025)), '2025');
     });
 
+    test('years too many to label are skipped at one steady step', () {
+      final scale = EChartDateScale(
+        start: DateTime(2006, 12, 28),
+        end: DateTime(2026, 12, 23),
+        plotWidth: 350,
+      );
+
+      expect(scale.tickDays, [
+        DateTime(2010),
+        DateTime(2014),
+        DateTime(2018),
+        DateTime(2022),
+        DateTime(2026),
+      ]);
+    });
+
     test('a wide 12-month plot ticks each month, including across years', () {
       final scale = EChartDateScale(
         start: DateTime(2025, 10, 1),
