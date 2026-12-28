@@ -18,11 +18,6 @@ class const ESidePanel({
 
   /// When null, the panel sizes to its child's intrinsic width.
   final double? width,
-
-  /// Takes only the height its header and [child] need, up to the incoming
-  /// maximum, instead of all of it. [child] must size itself (a
-  /// shrink-wrapped list).
-  final bool heightFitsContent = false,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -30,14 +25,10 @@ class const ESidePanel({
       kind: ESurfaceKind.panel,
       borderRadius: BorderRadius.zero,
       child: Column(
-        mainAxisSize: heightFitsContent ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _titledRailHeader(),
-          if (heightFitsContent)
-            Flexible(child: child)
-          else
-            Expanded(child: child),
+          Expanded(child: child),
         ],
       ),
     );
