@@ -47,4 +47,41 @@ void main() {
       });
     }
   }
+
+  group('selection', () {
+    Future<void> showPage(WidgetTester tester, Widget page) =>
+        tester.pumpWidget(MaterialApp(home: Scaffold(body: page)));
+
+    bool isSelectable(WidgetTester tester) =>
+        SelectionContainer.maybeOf(
+          tester.element(find.text('Find the leak')),
+        ) !=
+        null;
+
+    testWidgets('what a page says can be selected', (tester) async {
+      await showPage(
+        tester,
+        const EPageScrollView(child: Text('Find the leak')),
+      );
+      expect(isSelectable(tester), isTrue);
+    });
+
+    testWidgets('a page of things to act on selects nothing', (tester) async {
+      await showPage(
+        tester,
+        const EPageScrollView(selectable: false, child: Text('Find the leak')),
+      );
+      expect(isSelectable(tester), isFalse);
+    });
+
+    testWidgets('a page inside a selection joins it', (tester) async {
+      await showPage(
+        tester,
+        const SelectionArea(
+          child: EPageScrollView(child: Text('Find the leak')),
+        ),
+      );
+      expect(find.byType(SelectionArea), findsOneWidget);
+    });
+  });
 }

@@ -73,6 +73,9 @@ class const EPageList.separated({
 }
 
 /// A page that scrolls one [child], cleared of the bottom bar like [EPageList].
+/// Its text can be selected and copied, and one drag runs across everything on
+/// it, so nothing inside has to ask for that. Inside an existing
+/// [SelectionArea] it joins that one.
 class const EPageScrollView({
   super.key,
   required final Widget child,
@@ -80,6 +83,10 @@ class const EPageScrollView({
   final ScrollController? controller,
   final ScrollPhysics? physics,
   final ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior,
+
+  /// False for a page of things to act on rather than read, such as a list of
+  /// rows to open.
+  final bool selectable = true,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
@@ -87,7 +94,9 @@ class const EPageScrollView({
     physics: physics,
     keyboardDismissBehavior: keyboardDismissBehavior,
     padding: padding.plusBottomInset(context),
-    child: child,
+    child: !selectable || SelectionContainer.maybeOf(context) != null
+        ? child
+        : SelectionArea(child: child),
   );
 }
 
