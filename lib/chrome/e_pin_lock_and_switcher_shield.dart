@@ -9,11 +9,22 @@ import 'e_privacy_screen.dart';
 /// Locked on first frame. Leaving the foreground covers immediately.
 /// Resume re-locks, then drops the shield after the next frame so content
 /// does not flash under the PIN pad.
+///
+/// The [child] stays mounted and running under either cover, so anything in it
+/// that is heard rather than seen has to ask [isCoveringContentOf].
 class const EPinLockAndSwitcherShield({
   super.key,
   required final Widget child,
   required final String pin,
 }) extends StatefulWidget {
+  /// Whether the PIN pad or the app-switcher cover is over the content at
+  /// [context], which rebuilds when that changes. False without a shield.
+  static bool isCoveringContentOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_ShieldedContent>()
+          ?.isCovered ??
+      false;
+
   @override
   State<EPinLockAndSwitcherShield> createState() =>
       _EPinLockAndSwitcherShieldState();
@@ -61,7 +72,10 @@ class _EPinLockAndSwitcherShieldState()
     return Stack(
       fit: StackFit.expand,
       children: [
-        widget.child,
+        _ShieldedContent(
+          isCovered: _locked || _showPrivacy,
+          child: widget.child,
+        ),
         if (_locked)
           Positioned.fill(
             child: EPinLockScreen(
@@ -73,4 +87,13 @@ class _EPinLockAndSwitcherShieldState()
       ],
     );
   }
+}
+
+class const _ShieldedContent({
+  required final bool isCovered,
+  required super.child,
+}) extends InheritedWidget {
+  @override
+  bool updateShouldNotify(_ShieldedContent oldWidget) =>
+      isCovered != oldWidget.isCovered;
 }
