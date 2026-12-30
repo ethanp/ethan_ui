@@ -6,10 +6,12 @@ import '../theme/e_colors.dart';
 import '../theme/e_dithered_gradient.dart';
 import '../theme/e_layout.dart';
 import '../theme/e_text.dart';
+import 'e_app_wide_header_actions.dart';
 import 'e_labeled_loading_bar.dart';
 import 'e_tinted_action.dart';
 
-/// Screen header: accent mark, title stack, trailing actions.
+/// Screen header: accent mark, title stack, trailing actions, then the
+/// [EAppWideHeaderActions].
 ///
 /// Transparent; pair with [EScaffoldShell] so it sits on the screen backdrop.
 /// [Scaffold] allocates status-bar height above [preferredSize]; this header
@@ -194,7 +196,10 @@ class const EAppHeader({
                   _HeaderAccentMark(accent: _accent),
                   ELayout.hSpace.md,
                   Expanded(child: _titleStack()),
-                  for (final action in actions) ...[ELayout.hSpace.sm, action],
+                  for (final action in [
+                    ...actions,
+                    ...EAppWideHeaderActions.of(context),
+                  ]) ...[ELayout.hSpace.sm, action],
                 ],
               ),
             ),

@@ -67,6 +67,8 @@ export 'layout/e_width_class.dart';
 export 'layout/e_width_scaled_type.dart';
 
 export 'chrome/e_app_header.dart';
+export 'chrome/e_app_wide_header_actions.dart';
+export 'chrome/e_icon_label_button.dart';
 export 'chrome/e_labeled_loading_bar.dart';
 export 'chrome/e_card.dart';
 export 'chrome/e_dithered_decorated_box.dart';
