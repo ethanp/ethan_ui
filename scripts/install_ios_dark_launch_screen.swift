@@ -6,7 +6,7 @@
 // Run once per app, and again after `flutter create`. The background is
 // RRGGBB hex of the color the app paints first; omitted, EColors.background.
 //   swift Flutter/ethan_ui/scripts/install_ios_dark_launch_screen.swift Flutter/books/ios
-//   swift Flutter/ethan_ui/scripts/install_ios_dark_launch_screen.swift Flutter/viant/apps/viant_ios/ios 000000
+//   swift Flutter/ethan_ui/scripts/install_ios_dark_launch_screen.swift Flutter/weather/ios 000000
 //
 // Idempotent. Replaces the template LaunchImage imageset with LaunchIcon.
 

@@ -136,7 +136,7 @@ void main() {
   });
 
   test('chip labels may overhang the ring, so mid-size slices keep theirs', () {
-    // Viant's sources donut: Local 2%, Civitai 45%, DeviantArt 53%.
+    // One sliver beside two mid-size slices.
     final layout = EDonutLayout(
       size: const Size(420, 260),
       values: const [2, 45, 53],

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// PIN pad and app-switcher shield look — same as viant_ios.
+/// Look of the PIN pad and of the shield shown in the app switcher.
 abstract final class EPrivacyLockLook() {
   static const shield = Color(0xFF0A1628);
   static const lockBackground = Color(0xFF000000);

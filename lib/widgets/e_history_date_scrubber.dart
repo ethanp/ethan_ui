@@ -11,7 +11,7 @@ class const EHistoryDateScrubberDay({
   required final DateTime? date,
 
   /// Bubble text. When null the bubble shows [date] as `MMM d` / `yyyy · EEE`
-  /// instead. Viant passes the same short caption its tiles show ("3d ago").
+  /// instead. Pass a caption to match what the list's tiles show ("3d ago").
   final String? label,
   required final int itemCount,
 }) {
