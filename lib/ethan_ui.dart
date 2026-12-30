@@ -118,4 +118,5 @@ export 'widgets/log_console.dart';
 export 'widgets/log_text_view.dart';
 export 'widgets/context_alert_and_navigation.dart';
 export 'widgets/context_confirmation.dart';
+export 'widgets/context_draft_dialog.dart';
 export 'widgets/context_text_snack_bar.dart';
