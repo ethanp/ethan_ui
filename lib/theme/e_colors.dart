@@ -58,33 +58,14 @@ abstract final class EColors() {
     colors: [Color(0x385E8F94), Color(0x001A1B2E)],
   );
 
-  /// Warm maroon-gold ember glow rising from a screen's lower right, so
-  /// translucent glass panels have warm and cool light to pick up.
+  /// Warm maroon-gold ember glow rising from a screen's lower right, the warm
+  /// counterpart of [ambientGlowGradient].
   static const ambientEmberGlowGradient = RadialGradient(
     center: Alignment(1.1, 1.05),
     radius: 1.15,
     colors: [Color(0x2E8A4A3A), Color(0x14A0783C), Color(0x001A1B2E)],
     stops: [0, 0.45, 1],
   );
-
-  /// Translucent glass fill for raised panels: catches more light at the
-  /// upper left, lets the backdrop glow through toward the lower right.
-  static const glassPanelGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0x24FFFFFF), Color(0x0FFFFFFF), Color(0x08FFFFFF)],
-    stops: [0, 0.4, 1],
-  );
-
-  /// Reflection across the top edge of a glass panel.
-  static const glassSheenGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0x1FFFFFFF), Color(0x00FFFFFF)],
-    stops: [0, 0.35],
-  );
-
-  static const glassEdge = Color(0x2EFFFFFF);
 
   static const metalPanelGradient = LinearGradient(
     begin: Alignment.topLeft,

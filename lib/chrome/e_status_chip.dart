@@ -53,3 +53,42 @@ class const EStatusChip({
     );
   }
 }
+
+/// A state as a dot and a word with no plate, for an `EPanel`'s top line.
+class const EStatusDot({
+  super.key,
+  required final String label,
+  required final EStatusTone tone,
+}) extends StatelessWidget {
+  static const _dotSize = 7.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: ELayout.spaceXs + 2,
+      children: [
+        SizedBox.square(
+          dimension: _dotSize,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: tone.foreground,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: EText.label.medium.copyWith(
+              color: tone.foreground,
+              height: 1.2,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -6,8 +6,9 @@ import '../theme/e_layout.dart';
 
 /// Semantic surface roles for the machined-console look.
 enum ESurfaceKind() {
-  /// Raised glass panel (sections, dialogs, charts): translucent, with a
-  /// reflective sheen along its top edge.
+  /// Grouped content (cards, charts, side panels): a thin outline with no
+  /// fill, so it sits on whatever is behind it. Something floating over other
+  /// content needs an opaque kind.
   panel,
 
   /// List / project row.
@@ -20,12 +21,11 @@ enum ESurfaceKind() {
   tinted,
 }
 
-/// Shared surface: glass panels, brushed-metal rows and plates. Domain UI should use this instead of
+/// Shared surface: outlined panels, brushed-metal rows and plates. Domain UI should use this instead of
 /// hand-rolled gradients, borders, and shadows.
 ///
 /// [ESurfaceKind.row] and [ESurfaceKind.tinted] stay flat (border + gradient
-/// only) so dense interactive lists stay cheap to repaint. Soft shadows are
-/// reserved for [ESurfaceKind.panel].
+/// only) so dense interactive lists stay cheap to repaint.
 class const ESurface({
   super.key,
   required final ESurfaceKind kind,
@@ -49,6 +49,9 @@ class const ESurface({
 }) extends StatelessWidget {
   static const borderWidth = 1.0;
 
+  /// Corner radius of [ESurfaceKind.panel] and of `EPanel`'s titled frame.
+  static const outlineRadius = 8.0;
+
   @override
   Widget build(BuildContext context) {
     final Widget surface = _decoratedSurface();
@@ -60,7 +63,7 @@ class const ESurface({
     final radius =
         borderRadius ??
         ELayout.borderRadius(switch (kind) {
-          ESurfaceKind.panel => ELayout.radiusLg,
+          ESurfaceKind.panel => outlineRadius,
           ESurfaceKind.row => ELayout.radiusXl,
           ESurfaceKind.inset => ELayout.radiusMd,
           ESurfaceKind.tinted => ELayout.radiusSm,
@@ -99,7 +102,7 @@ class const ESurface({
   }
 
   Gradient? get _fillGradient => switch (kind) {
-    ESurfaceKind.panel => EColors.glassPanelGradient,
+    ESurfaceKind.panel => null,
     ESurfaceKind.row => EColors.metalRowGradient,
     ESurfaceKind.inset => null,
     ESurfaceKind.tinted => EColors.tintedMetalGradient(
@@ -108,41 +111,24 @@ class const ESurface({
   };
 
   /// Flutter's own `BoxDecoration.gradient` bands on dark, slow gradients, so
-  /// the fill (and a panel's top sheen) are painted by [EDitheredGradient]
-  /// inside the border instead. The decoration keeps a flat color beneath
-  /// for the frame before the dithered image is ready (none for translucent
-  /// glass, which must show the backdrop).
+  /// the fill is painted by [EDitheredGradient] inside the border instead. The
+  /// decoration keeps a flat color beneath for the frame before the dithered
+  /// image is ready.
   Widget _withDitheredGradients(BorderRadius radius, Widget content) {
     final Gradient? fillGradient = _fillGradient;
     if (fillGradient == null) return content;
-    final BorderRadius insideBorderRadius =
-        radius - BorderRadius.circular(borderWidth);
     return Stack(
       children: [
         Positioned.fill(
           child: Padding(
             padding: const EdgeInsets.all(borderWidth),
             child: ClipRRect(
-              borderRadius: insideBorderRadius,
+              borderRadius: radius - BorderRadius.circular(borderWidth),
               child: EDitheredGradient(gradient: fillGradient),
             ),
           ),
         ),
         content,
-        if (kind == ESurfaceKind.panel)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Padding(
-                padding: const EdgeInsets.all(borderWidth),
-                child: ClipRRect(
-                  borderRadius: insideBorderRadius,
-                  child: const EDitheredGradient(
-                    gradient: EColors.glassSheenGradient,
-                  ),
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }
@@ -155,37 +141,20 @@ class const ESurface({
   }
 
   BoxDecoration _surfaceDecoration(BorderRadius radius) {
-    final attentionColor = EColors.warning;
     final borderColor = attention
-        ? attentionColor.withValues(alpha: 0.4)
+        ? EColors.warning.withValues(alpha: 0.4)
         : switch (kind) {
             ESurfaceKind.tinted => (accent ?? EColors.accentGlow).withValues(
               alpha: 0.38,
             ),
-            ESurfaceKind.inset => EColors.border,
-            ESurfaceKind.panel => EColors.glassEdge,
-            _ => EColors.border.withValues(alpha: 0.95),
+            ESurfaceKind.inset || ESurfaceKind.panel => EColors.border,
+            ESurfaceKind.row => EColors.border.withValues(alpha: 0.95),
           };
 
     return BoxDecoration(
       color: _flatColorUntilDitheredGradientReady,
       borderRadius: radius,
       border: Border.all(color: borderColor, width: borderWidth),
-      // Soft shadows only on panels — row/tinted stay flat for list density.
-      boxShadow: kind == ESurfaceKind.panel
-          ? [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.28),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-              if (attention)
-                BoxShadow(
-                  color: attentionColor.withValues(alpha: 0.08),
-                  blurRadius: 18,
-                ),
-            ]
-          : const [],
     );
   }
 }

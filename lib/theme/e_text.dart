@@ -63,7 +63,7 @@ abstract final class EText() {
   /// by what the text titles, never a raw size:
   ///
   /// - [title]: a screen (app bar, screen header)
-  /// - [sectionTitle]: a panel, a section of a screen ("Monthly totals"), a
+  /// - [sectionTitle]: a section of a screen ("Monthly totals"), a
   ///   bottom sheet or a dialog
   /// - [cardTitle]: one card or tile within a section
   /// - [eyebrow]: the kind-of-screen line above a screen title
@@ -83,6 +83,14 @@ abstract final class EText() {
     _size(12),
     weight: FontWeight.w600,
   ).copyWith(letterSpacing: 1.4);
+
+  /// The spaced capitals set into the top line of an `EPanel`.
+  static TextStyle get frameTitle => label.medium.copyWith(
+    color: EColors.accentGlow,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.6,
+    height: 1.2,
+  );
 
   static TextStyle get projectName => headline.small;
 
