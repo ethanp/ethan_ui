@@ -8,6 +8,7 @@ export 'app_launch/error_bus.dart';
 export 'chart/e_bar_group_chart.dart';
 export 'chart/e_bar_group_layout.dart';
 export 'chart/e_chart.dart';
+export 'chart/e_chart_average_and_peak_marks.dart';
 export 'chart/e_chart_glaze.dart';
 export 'chart/e_chart_legend.dart';
 export 'chart/e_chart_legend_swatch.dart';
