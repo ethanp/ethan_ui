@@ -42,9 +42,14 @@ class _EMainTabScreenState() extends State<EMainTabScreen> {
       ),
       body: IndexedStack(
         index: _selectedTabIndex,
+        // IndexedStack leaves hidden tabs animating, and every one of those
+        // frames redraws the whole window.
         children: [
           for (var tabIndex = 0; tabIndex < widget.tabs.length; tabIndex++)
-            _tabStack(tabIndex),
+            TickerMode(
+              enabled: tabIndex == _selectedTabIndex,
+              child: _tabStack(tabIndex),
+            ),
         ],
       ),
     );
