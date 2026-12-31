@@ -27,7 +27,9 @@ abstract final class EText() {
   static const _chartFamilyFallback = ['.AppleSystemUIFont', '.SF Pro Text'];
 
   static const _ibmPlexMonoFamily = 'IBMPlexMono';
-  static const _frauncesFamily = 'Fraunces';
+
+  /// Spelled with its package path for the same reason as [proseFamily].
+  static const _frauncesFamily = 'packages/ethan_ui/Fraunces';
 
   static double _size(double phoneSize) => ELayout.typeSize(phoneSize);
 
@@ -46,7 +48,6 @@ abstract final class EText() {
     inherit: false,
     decoration: TextDecoration.none,
     fontFamily: _frauncesFamily,
-    package: 'ethan_ui',
     fontSize: fontSize,
     fontWeight: weight,
     fontVariations: [

@@ -26,10 +26,7 @@ class EChartAverageAndPeakMarks({
   static const _dashLength = 4.0;
   static const _dashPeriod = 8.0;
 
-  late final TextPainter _peakText = _label(
-    peakCaption,
-    EColors.textPrimary,
-  );
+  late final TextPainter _peakText = _label(peakCaption, EColors.textPrimary);
   late final TextPainter _averageText = _label(
     averageCaption,
     EColors.textSecondary,

@@ -32,6 +32,7 @@ abstract final class EColors() {
 
   static const success = Color(0xFF81C784);
   static const successSoft = Color(0xFF1E3324);
+
   /// Finished work on its way out: committed, pushed and installed.
   static const shipping = Color(0xFFC6DA5C);
   static const pending = Color(0xFF6EC4D2);

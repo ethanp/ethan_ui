@@ -156,11 +156,7 @@ class const _SegmentButton({
                       children: [
                         _icon(),
                         if (segment.hasBadge)
-                          Positioned(
-                            left: iconSize,
-                            top: -4,
-                            child: _badge(),
-                          ),
+                          Positioned(left: iconSize, top: -4, child: _badge()),
                       ],
                     ),
                     label,
@@ -173,10 +169,7 @@ class const _SegmentButton({
                     _icon(),
                     ELayout.hSpace.sm,
                     if (expand) Flexible(child: label) else label,
-                    if (segment.hasBadge) ...[
-                      ELayout.hSpace.sm,
-                      _badge(),
-                    ],
+                    if (segment.hasBadge) ...[ELayout.hSpace.sm, _badge()],
                   ],
                 ),
         ),

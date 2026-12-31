@@ -49,7 +49,11 @@ class const EPanel({
   }
 }
 
-enum _FrameSlot() { title, status, body }
+enum _FrameSlot() {
+  title,
+  status,
+  body,
+}
 
 class const _TitledOutline({
   required final Widget title,
@@ -73,7 +77,8 @@ class const _TitledOutline({
 
 /// The title and status straddle the top line, which is left unpainted behind
 /// them: the panel has no fill to cover the line with.
-class _RenderTitledOutline() extends RenderBox
+class _RenderTitledOutline()
+    extends RenderBox
     with SlottedContainerRenderObjectMixin<_FrameSlot, RenderBox> {
   static const _sidePadding = ELayout.spaceMd;
   static const _bottomPadding = ELayout.spaceMd;
@@ -132,25 +137,24 @@ class _RenderTitledOutline() extends RenderBox
   double get _labelHeight =>
       max(_title!.size.height, _status?.size.height ?? 0);
 
-  BoxParentData _offsetOf(RenderBox child) => child.parentData! as BoxParentData;
+  BoxParentData _offsetOf(RenderBox child) =>
+      child.parentData! as BoxParentData;
 
   @override
   Size computeDryLayout(BoxConstraints constraints) =>
       _layoutFrame(constraints, ChildLayoutHelper.dryLayoutChild);
 
   @override
-  double computeMinIntrinsicWidth(double height) =>
-      max(
-        _body!.getMinIntrinsicWidth(height) + _sidePadding * 2,
-        _labelsWidth((label) => label.getMinIntrinsicWidth(height)),
-      );
+  double computeMinIntrinsicWidth(double height) => max(
+    _body!.getMinIntrinsicWidth(height) + _sidePadding * 2,
+    _labelsWidth((label) => label.getMinIntrinsicWidth(height)),
+  );
 
   @override
-  double computeMaxIntrinsicWidth(double height) =>
-      max(
-        _body!.getMaxIntrinsicWidth(height) + _sidePadding * 2,
-        _labelsWidth((label) => label.getMaxIntrinsicWidth(height)),
-      );
+  double computeMaxIntrinsicWidth(double height) => max(
+    _body!.getMaxIntrinsicWidth(height) + _sidePadding * 2,
+    _labelsWidth((label) => label.getMaxIntrinsicWidth(height)),
+  );
 
   double _labelsWidth(double Function(RenderBox label) widthOf) =>
       _labelInset * 2 +
@@ -190,9 +194,12 @@ class _RenderTitledOutline() extends RenderBox
     }
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTRB(0, lineY, size.width, size.height)
-            .shift(offset)
-            .deflate(ESurface.borderWidth / 2),
+        Rect.fromLTRB(
+          0,
+          lineY,
+          size.width,
+          size.height,
+        ).shift(offset).deflate(ESurface.borderWidth / 2),
         const Radius.circular(ESurface.outlineRadius),
       ),
       Paint()

@@ -240,7 +240,10 @@ class _EWeekColumnCalendarState<TId>() extends State<EWeekColumnCalendar<TId>> {
         maxLines: 1,
         softWrap: false,
         overflow: TextOverflow.visible,
-        style: EText.caption.inChartFont.copyWith(color: EColors.textMuted, fontSize: 9),
+        style: EText.caption.inChartFont.copyWith(
+          color: EColors.textMuted,
+          fontSize: 9,
+        ),
       ),
     );
   }

@@ -11,6 +11,10 @@ class const EEmptyState({
   required final String message,
   final IconData? icon,
   final Widget? action,
+
+  /// For a screen that reads in another type than the shared one.
+  final TextStyle? titleStyle,
+  final TextStyle? messageStyle,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -26,13 +30,13 @@ class const EEmptyState({
             ],
             Text(
               title,
-              style: EText.headline.medium,
+              style: titleStyle ?? EText.headline.medium,
               textAlign: TextAlign.center,
             ),
             ELayout.vSpace.lg,
             Text(
               message,
-              style: EText.body.medium,
+              style: messageStyle ?? EText.body.medium,
               textAlign: TextAlign.center,
             ),
             if (action != null) ...[ELayout.vSpace.xl, action!],
