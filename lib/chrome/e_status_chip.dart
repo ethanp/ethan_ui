@@ -14,7 +14,6 @@ enum EStatusTone({
 }) {
   accent(foreground: EColors.accentGlow, background: EColors.accentSoft),
   pending(foreground: EColors.pending, background: EColors.pendingSoft),
-  shipping(foreground: EColors.shipping, background: EColors.shippingSoft),
   success(foreground: EColors.success, background: EColors.successSoft),
   warning(foreground: EColors.warning, background: EColors.warningSoft),
   danger(foreground: EColors.danger, background: EColors.dangerSoft),
