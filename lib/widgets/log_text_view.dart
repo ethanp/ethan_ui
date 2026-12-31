@@ -155,7 +155,19 @@ class _LogTextViewState() extends State<LogTextView> {
 
     final body = _selectableLogLines(visibleLines);
 
-    final scrollable = Scrollbar(controller: _scrollController, child: body);
+    // Following a growing log is not scrolling by hand: a scrollbar that
+    // showed for it would fade out and in again with every new line, and each
+    // of those frames redraws the whole window. The desktop's own scrollbar is
+    // off for the same reason.
+    final scrollable = Scrollbar(
+      controller: _scrollController,
+      notificationPredicate: (notification) =>
+          !_programmaticScrollInProgress && notification.depth == 0,
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: body,
+      ),
+    );
 
     final withControls = widget.showScrollControls
         ? Stack(

@@ -107,4 +107,38 @@ void main() {
     expect(find.byType(Scrollbar), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'following a growing log draws nothing once the new lines are on screen',
+    (tester) async {
+      Future<void> showLines(int lineCount) => tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              height: 200,
+              child: LogTextView(
+                log: [
+                  for (var index = 0; index < lineCount; index++) 'line $index',
+                ].join('\n'),
+                textStyle: const TextStyle(fontSize: 12),
+              ),
+            ),
+          ),
+        ),
+      );
+      await showLines(80);
+      await tester.pumpAndSettle();
+
+      await showLines(120);
+      await tester.pump();
+      await tester.pump();
+      // Past a scrollbar's wait before it fades, and into the fade.
+      await tester.pump(const Duration(milliseconds: 700));
+
+      expect(find.textContaining('line 119'), findsOneWidget);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(tester.binding.transientCallbackCount, 0);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 }
