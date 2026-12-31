@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -92,7 +93,7 @@ class _ECalendarChartsState() extends State<ECalendarCharts> {
   EChartVisibleRange _rangeFor(List<ECalendarDailyMeasure> measures) {
     final filled = ECalendarPeriodBuckets.filledDailyRange(measures);
     if (filled.isEmpty) {
-      final today = DateTime.now().startOfDay;
+      final today = clock.now().startOfDay;
       return EChartVisibleRange(start: today, end: today);
     }
     return EChartVisibleRange.trailingDaysThrough(
@@ -103,7 +104,7 @@ class _ECalendarChartsState() extends State<ECalendarCharts> {
   }
 
   DateTime _throughDay(List<ECalendarDailyMeasure> filled) {
-    final today = DateTime.now().startOfDay;
+    final today = clock.now().startOfDay;
     if (filled.isEmpty) return today;
     final last = filled.last.date.startOfDay;
     return last.isAfter(today) ? last : today;

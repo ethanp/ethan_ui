@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,7 +64,7 @@ class _EMonthStackCalendarState<TId>() extends State<EMonthStackCalendar<TId>> {
     super.dispose();
   }
 
-  DateTime get _today => (widget.today ?? DateTime.now()).startOfDay;
+  DateTime get _today => (widget.today ?? clock.now()).startOfDay;
 
   @override
   Widget build(BuildContext context) {

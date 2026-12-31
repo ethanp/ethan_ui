@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,7 +70,7 @@ class _EWeekColumnCalendarState<TId>() extends State<EWeekColumnCalendar<TId>> {
     super.dispose();
   }
 
-  DateTime get _today => (widget.today ?? DateTime.now()).startOfDay;
+  DateTime get _today => (widget.today ?? clock.now()).startOfDay;
 
   DateTime _mondayOf(DateTime date) =>
       date.startOfDay.shiftedByDays(1 - date.weekday);

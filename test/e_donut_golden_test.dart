@@ -1,4 +1,5 @@
 import 'package:ethan_ui/ethan_ui.dart';
+import 'package:ethan_ui/testing.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +34,7 @@ void main() {
     EDonutSlice(value: 2, color: Color(0xFFA3C4A0), label: 'East\n2%'),
   ];
 
-  testWidgets('two donuts side by side, like a stats card', (tester) async {
+  testWidgetsAtScreenshotMoment('two donuts side by side, like a stats card', (tester) async {
     // The Mac sets labels 1.25x larger; match it so placement is judged on
     // real sizes.
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
@@ -48,7 +49,7 @@ void main() {
     );
   });
 
-  testWidgets('one donut on a phone-width card', (tester) async {
+  testWidgetsAtScreenshotMoment('one donut on a phone-width card', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await _pumpDonuts(tester, const Size(360, 280), [binLikeSlices]);

@@ -1,5 +1,6 @@
 import 'package:ethan_ui/calendar/e_day_so_far_versus_window_chart.dart';
 import 'package:ethan_ui/ethan_ui.dart';
+import 'package:ethan_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,7 +13,7 @@ class const _Dose({
 void main() {
   final today = DateTime(2026, 10, 4);
 
-  testWidgets('scrubbing reads the window average at that hour', (
+  testWidgetsAtScreenshotMoment('scrubbing reads the window average at that hour', (
     tester,
   ) async {
     final now = DateTime(2026, 10, 4, 20);
@@ -52,7 +53,7 @@ void main() {
     expect(find.byKey(const ValueKey('clear-as-of-now')), findsNothing);
   });
 
-  testWidgets('behind the past week at 7:41 PM', (tester) async {
+  testWidgetsAtScreenshotMoment('behind the past week at 7:41 PM', (tester) async {
     await _pump(
       tester,
       now: DateTime(2026, 10, 4, 19, 41),
@@ -74,7 +75,7 @@ void main() {
     await _expectPreview(tester, 'day_pace_behind_the_week.png');
   });
 
-  testWidgets('ahead of the past week at 3 PM', (tester) async {
+  testWidgetsAtScreenshotMoment('ahead of the past week at 3 PM', (tester) async {
     await _pump(
       tester,
       now: DateTime(2026, 10, 4, 15),
@@ -91,7 +92,7 @@ void main() {
     await _expectPreview(tester, 'day_pace_ahead_of_the_week.png');
   });
 
-  testWidgets('morning before today has a dose', (tester) async {
+  testWidgetsAtScreenshotMoment('morning before today has a dose', (tester) async {
     await _pump(
       tester,
       now: DateTime(2026, 10, 4, 8, 5),
@@ -106,7 +107,7 @@ void main() {
     await _expectPreview(tester, 'day_pace_morning_before_today.png');
   });
 
-  testWidgets('near midnight with today close to the week', (tester) async {
+  testWidgetsAtScreenshotMoment('near midnight with today close to the week', (tester) async {
     await _pump(
       tester,
       now: DateTime(2026, 10, 4, 23, 40),

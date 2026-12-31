@@ -3,6 +3,7 @@
 library;
 
 export 'testing/e_screen_fixture.dart';
+export 'testing/e_screenshot_moment.dart';
 export 'testing/e_scrolled_pages_golden.dart';
 export 'testing/e_page_end_clears_bottom_bar.dart';
 export 'testing/e_loaded_images.dart';

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,7 +40,7 @@ class _EDaySoFarVersusWindowChartState()
   List<ECalendarInstantQuantity>? _curvesInstants;
   DateTime? _curvesClock;
 
-  DateTime get _clock => widget.now ?? DateTime.now();
+  DateTime get _clock => widget.now ?? clock.now();
 
   int get _nowMinute => _clock.hour * 60 + _clock.minute;
 
