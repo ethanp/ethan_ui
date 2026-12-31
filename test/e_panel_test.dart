@@ -6,7 +6,9 @@ void main() {
   Future<void> pumpPanel(WidgetTester tester, Widget panel) =>
       tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(body: Center(child: SizedBox(width: 300, child: panel))),
+          home: Scaffold(
+            body: Center(child: SizedBox(width: 300, child: panel)),
+          ),
         ),
       );
 
@@ -47,8 +49,12 @@ void main() {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: EPanel(title: 'Short', child: Text('One'))),
-            Expanded(child: EPanel(title: 'Tall', child: SizedBox(height: 90))),
+            Expanded(
+              child: EPanel(title: 'Short', child: Text('One')),
+            ),
+            Expanded(
+              child: EPanel(title: 'Tall', child: SizedBox(height: 90)),
+            ),
           ],
         ),
       ),
