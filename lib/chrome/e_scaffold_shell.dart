@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/e_colors.dart';
-import '../theme/e_dithered_gradient.dart';
 import '../theme/e_layout.dart';
+import 'e_scaffold_backdrop.dart';
 
 /// A column beside the body, such as a desktop navigation rail. A zero [width]
 /// hides it without rebuilding the body.
@@ -46,42 +45,30 @@ class const EScaffoldShell({
     // The backdrop wraps the whole Scaffold, not just its body, so a
     // transparent app bar sits on the same gradient and glow as the content
     // below it instead of on a flat, darker band.
-    return ColoredBox(
-      color: EColors.background,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          const EDitheredGradient(gradient: EColors.scaffoldGradient),
-          const EDitheredGradient(gradient: EColors.ambientEmberGlowGradient),
-          const Align(
-            alignment: Alignment.topCenter,
-            child: SizedBox(
-              height: 240,
-              width: double.infinity,
-              child: EDitheredGradient(gradient: EColors.ambientGlowGradient),
-            ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const EScaffoldBackdrop(),
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          // The bar is frosted, so content scrolls on beneath it. Scaffold
+          // raises the body's bottom safe-area inset to the bar's height;
+          // scroll views clear it with `EdgeInsets.plusBottomInset`.
+          extendBody: bottomBar != null,
+          appBar: appBar,
+          floatingActionButton: floatingActionButton,
+          bottomNavigationBar: bottomBar,
+          // The notice's slot is always there, so one appearing does not
+          // rebuild the body from scratch.
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              EShellNotice.maybeOf(context) ?? const SizedBox.shrink(),
+              Expanded(child: _centeredBody()),
+            ],
           ),
-          Scaffold(
-            backgroundColor: Colors.transparent,
-            // The bar is frosted, so content scrolls on beneath it. Scaffold
-            // raises the body's bottom safe-area inset to the bar's height;
-            // scroll views clear it with `EdgeInsets.plusBottomInset`.
-            extendBody: bottomBar != null,
-            appBar: appBar,
-            floatingActionButton: floatingActionButton,
-            bottomNavigationBar: bottomBar,
-            // The notice's slot is always there, so one appearing does not
-            // rebuild the body from scratch.
-            body: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                EShellNotice.maybeOf(context) ?? const SizedBox.shrink(),
-                Expanded(child: _centeredBody()),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

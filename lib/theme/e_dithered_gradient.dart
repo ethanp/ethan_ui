@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A [LinearGradient] or [RadialGradient] without banding.
@@ -30,6 +31,25 @@ class const EDitheredGradient({
   /// gradient from its first frame.
   static Future<void> loadShaderForWidgetTests() =>
       _DitheredGradientProgram.loadNow();
+
+  /// Whether [paintOn] dithers yet. Starts the shader's load, and notifies
+  /// once it is done.
+  static ValueListenable<Object?> get shaderLoad {
+    _DitheredGradientProgram.startLoadingOnce();
+    return _DitheredGradientProgram.loaded;
+  }
+
+  /// Fills [size] from the canvas's origin with [gradient]: dithered, or plain
+  /// (banded) while [shaderLoad] is still null.
+  static void paintOn(
+    Canvas canvas,
+    Size size,
+    Gradient gradient, {
+    required double devicePixelRatio,
+  }) => _DitheredGradientPainter(
+    gradient: gradient,
+    devicePixelRatio: devicePixelRatio,
+  ).paint(canvas, size);
 
   @override
   Widget build(BuildContext context) {
