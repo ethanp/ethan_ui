@@ -29,6 +29,9 @@ class const EChart<T extends Object>({
   final double topPadding = 8,
   final double bottomPadding = 22,
   final bool paintsValueTicks = true,
+
+  /// False for a sparkline: the series alone, with no grid, edges or captions.
+  final bool paintsAxes = true,
   final EChartDateFocus? dateFocus,
 }) extends StatefulWidget {
   @override
@@ -71,6 +74,7 @@ class _EChartState<T extends Object>() extends State<EChart<T>> {
                 selectedPoint: widget.selectedPoint,
                 hoveredPoint: _hoveredPoint,
                 paintsValueTicks: widget.paintsValueTicks,
+                paintsAxes: widget.paintsAxes,
               ),
             ),
           ),
@@ -105,10 +109,13 @@ class _EChartPainter<T extends Object>({
   required final EChartSelectedPoint<T>? selectedPoint,
   required final EChartSelectedPoint<T>? hoveredPoint,
   required final bool paintsValueTicks,
+  required final bool paintsAxes,
 }) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    EChartChrome(plot, paintsValueTicks: paintsValueTicks).paint(canvas);
+    if (paintsAxes) {
+      EChartChrome(plot, paintsValueTicks: paintsValueTicks).paint(canvas);
+    }
     EChartBarsPaint(
       plot: plot,
       series: series,
@@ -135,6 +142,7 @@ class _EChartPainter<T extends Object>({
         !identical(annotations, oldDelegate.annotations) ||
         selectedPoint != oldDelegate.selectedPoint ||
         hoveredPoint != oldDelegate.hoveredPoint ||
-        paintsValueTicks != oldDelegate.paintsValueTicks;
+        paintsValueTicks != oldDelegate.paintsValueTicks ||
+        paintsAxes != oldDelegate.paintsAxes;
   }
 }

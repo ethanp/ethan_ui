@@ -13,6 +13,7 @@ import 'app_error.dart';
 import 'error_bus.dart';
 import 'flutter_error_report.dart';
 import 'last_pointer_context.dart';
+import 'startup_time_note.dart';
 
 const _logger = ELogger('AppErrorCapture');
 
@@ -36,8 +37,13 @@ class const AppErrorCapture({
   /// Runs [bootstrap], which calls `runApp`, inside the capturing zone after
   /// the widgets binding is initialized in that same zone.
   void launch(Future<void> Function() bootstrap) {
+    final startupTime = StartupTimeNote();
     runZonedGuarded(
-      () => _bootstrapOrShowStartupFailure(bootstrap),
+      () {
+        WidgetsFlutterBinding.ensureInitialized();
+        unawaited(startupTime.writeOnFirstFrame());
+        _bootstrapOrShowStartupFailure(bootstrap);
+      },
       (error, stackTrace) =>
           _reportUncaught('Uncaught zone error', error, stackTrace),
       zoneSpecification: ZoneSpecification(
@@ -54,7 +60,6 @@ class const AppErrorCapture({
   Future<void> _bootstrapOrShowStartupFailure(
     Future<void> Function() bootstrap,
   ) async {
-    WidgetsFlutterBinding.ensureInitialized();
     _lastPointerContext.startTracking();
     _captureFlutterErrors();
     _capturePlatformErrors();
