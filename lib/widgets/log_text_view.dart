@@ -2,6 +2,7 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'log_line_selection.dart';
+import 'e_selection_area.dart';
 
 /// One rendered log line for [LogTextView].
 class const LogTextLine({
@@ -350,7 +351,7 @@ class _LogTextViewState() extends State<LogTextView> {
   }
 
   Widget _selectableLogLines(List<LogTextLine> logLines) {
-    return SelectionArea(
+    return ESelectionArea(
       focusNode: _selectionFocusNode,
       child: ListView.builder(
         controller: _scrollController,

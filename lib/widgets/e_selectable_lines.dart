@@ -1,6 +1,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'e_selection_area.dart';
+
 /// Selectable text over content laid out one widget per line (a diff, a
 /// log): Copy puts a line break between the lines it takes.
 ///
@@ -26,7 +28,7 @@ class _ESelectableLinesState() extends State<ESelectableLines> {
 
   @override
   Widget build(BuildContext context) {
-    return SelectionArea(
+    return ESelectionArea(
       child: SelectionContainer(
         delegate: _selectionDelegate,
         child: widget.child,

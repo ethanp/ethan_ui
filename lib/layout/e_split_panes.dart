@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_colors.dart';
 import '../theme/e_layout.dart';
+import '../widgets/e_selection_area.dart';
 
 /// Which pane keeps a set (draggable) width; the other takes the rest.
 enum ESplitPaneSide() {
@@ -137,7 +138,7 @@ class _ESplitPanesState() extends State<ESplitPanes> {
     return Builder(
       builder: (context) {
         if (SelectionContainer.maybeOf(context) != null) return column;
-        return SelectionArea(child: column);
+        return ESelectionArea(child: column);
       },
     );
   }

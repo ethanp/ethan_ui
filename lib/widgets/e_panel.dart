@@ -8,6 +8,7 @@ import '../chrome/e_surface.dart';
 import '../theme/e_colors.dart';
 import '../theme/e_layout.dart';
 import '../theme/e_text.dart';
+import 'e_selection_area.dart';
 
 /// Titled section: a thin outline with [title] set into its top line, like a
 /// console frame, and [status] (a short state or figure such as an
@@ -45,7 +46,7 @@ class const EPanel({
             ),
     );
     if (SelectionContainer.maybeOf(context) != null) return frame;
-    return SelectionArea(child: frame);
+    return ESelectionArea(child: frame);
   }
 }
 

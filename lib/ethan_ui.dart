@@ -108,6 +108,7 @@ export 'widgets/e_error_banner.dart';
 export 'widgets/e_history_date_scrubber.dart';
 export 'widgets/e_copyable_rows_selection_area.dart';
 export 'widgets/e_selectable_lines.dart';
+export 'widgets/e_selection_area.dart';
 export 'widgets/e_load_error_view.dart';
 export 'widgets/e_pull_to_refresh.dart';
 export 'widgets/e_panel.dart';

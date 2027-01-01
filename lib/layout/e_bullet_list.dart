@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/e_colors.dart';
 import '../theme/e_layout.dart';
 import '../theme/e_text.dart';
+import '../widgets/e_selection_area.dart';
 
 /// Short points as bullets, one per line, spanning the full width it is given
 /// (never capped to a readable measure, so it wraps where the neighbouring
@@ -45,6 +46,6 @@ class const EBulletList({
     if (!selectable || SelectionContainer.maybeOf(context) != null) {
       return bulletColumn;
     }
-    return SelectionArea(child: bulletColumn);
+    return ESelectionArea(child: bulletColumn);
   }
 }

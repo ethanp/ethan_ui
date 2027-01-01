@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
+import 'e_selection_area.dart';
+
 /// Selectable text over a table-like list of [ECopyableRow]s.
 ///
 /// When a selection touches one or more rows, the selection toolbar gains
@@ -28,7 +30,7 @@ class _ECopyableRowsSelectionAreaState()
 
   @override
   Widget build(BuildContext context) {
-    return SelectionArea(
+    return ESelectionArea(
       contextMenuBuilder: _selectionToolbar,
       child: widget.child,
     );

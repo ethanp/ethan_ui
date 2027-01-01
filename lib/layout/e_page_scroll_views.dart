@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_layout.dart';
+import '../widgets/e_selection_area.dart';
 
 /// A page's vertical list. [padding] is the page's own spacing; the space for
 /// whatever covers the bottom of the screen (tab bar, home indicator) is added
@@ -96,7 +97,7 @@ class const EPageScrollView({
     padding: padding.plusBottomInset(context),
     child: !selectable || SelectionContainer.maybeOf(context) != null
         ? child
-        : SelectionArea(child: child),
+        : ESelectionArea(child: child),
   );
 }
 

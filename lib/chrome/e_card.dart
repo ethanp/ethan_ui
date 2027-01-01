@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/e_layout.dart';
 import 'e_surface.dart';
+import '../widgets/e_selection_area.dart';
 
 /// A padded [ESurface]. Raised ([ESurfaceKind.panel]) by default; pass
 /// [ESurfaceKind.row] for a flat card inside a dense list.
@@ -33,6 +34,6 @@ class const ECard({
     if (onActivated != null || SelectionContainer.maybeOf(context) != null) {
       return cardSurface;
     }
-    return SelectionArea(child: cardSurface);
+    return ESelectionArea(child: cardSurface);
   }
 }

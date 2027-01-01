@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/e_colors.dart';
 import '../theme/e_dithered_gradient.dart';
 import '../theme/e_layout.dart';
+import '../widgets/e_selection_area.dart';
 
 /// Semantic surface roles for the machined-console look.
 enum ESurfaceKind() {
@@ -71,7 +72,7 @@ class const ESurface({
 
     final Widget selectableChild =
         kind == ESurfaceKind.panel && onActivated == null && selectable
-        ? SelectionArea(child: child)
+        ? ESelectionArea(child: child)
         : child;
     final content = padding == null
         ? selectableChild
