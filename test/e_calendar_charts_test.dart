@@ -1,8 +1,19 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/calendar/e_day_so_far_versus_window_chart.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// The day the charts read as today, after every day of the sample data, so
+/// what their windows show does not change with the calendar.
+final DateTime _sampleToday = DateTime(2026, 9, 25);
+
+void _testWidgetsOnSampleToday(String description, WidgetTesterCallback body) =>
+    testWidgets(
+      description,
+      (tester) => withClock(Clock.fixed(_sampleToday), () => body(tester)),
+    );
 
 void main() {
   final measures = [
@@ -14,7 +25,9 @@ void main() {
       ),
   ];
 
-  testWidgets('rolling load sits above the range scrubber', (tester) async {
+  _testWidgetsOnSampleToday('rolling load sits above the range scrubber', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: ETheme.material3Dark,
@@ -40,7 +53,9 @@ void main() {
     expect(rollingLoadTop, lessThan(scrubberTop));
   });
 
-  testWidgets('trend line stamps each day as the point id', (tester) async {
+  _testWidgetsOnSampleToday('trend line stamps each day as the point id', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: ETheme.material3Dark,
@@ -62,15 +77,13 @@ void main() {
     final pointIds = chart.series.single.points
         .map((point) => point.id)
         .toList();
-    final today = DateTime.now().startOfDay;
-    final lastObserved = DateTime(2026, 9, 20);
     expect(pointIds.take(20).toList(), [
       for (var day = 1; day <= 20; day++) DateTime(2026, 9, day),
     ]);
-    expect(pointIds.last, lastObserved.isAfter(today) ? lastObserved : today);
+    expect(pointIds.last, _sampleToday);
   });
 
-  testWidgets(
+  _testWidgetsOnSampleToday(
     'rolling load plots the double-smoothed window, not the raw 7-day total',
     (tester) async {
       await tester.pumpWidget(
@@ -116,139 +129,151 @@ void main() {
     },
   );
 
-  testWidgets('defaults to the last 365 days and an all-time range scrubber', (
-    tester,
-  ) async {
-    final last = DateTime(2026, 9, 12);
-    final first = DateTime(2025, 7, 1);
-    final allTime = [
-      for (
-        var day = first;
-        !day.isAfter(last);
-        day = DateTime(day.year, day.month, day.day + 1)
-      )
-        ECalendarDailyMeasure(
-          date: day,
-          quantity: day.day % 3 == 0 ? 8 : 0,
-          isActive: day.day % 3 == 0,
-        ),
-    ];
+  _testWidgetsOnSampleToday(
+    'defaults to the last 365 days and an all-time range scrubber',
+    (tester) async {
+      final last = DateTime(2026, 9, 12);
+      final first = DateTime(2025, 7, 1);
+      final allTime = [
+        for (
+          var day = first;
+          !day.isAfter(last);
+          day = DateTime(day.year, day.month, day.day + 1)
+        )
+          ECalendarDailyMeasure(
+            date: day,
+            quantity: day.day % 3 == 0 ? 8 : 0,
+            isActive: day.day % 3 == 0,
+          ),
+      ];
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: ETheme.material3Dark,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: ECalendarCharts(
-              dailyMeasures: allTime,
-              measureTitle: 'notes',
-              formatMeasure: (quantity) => '$quantity',
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ETheme.material3Dark,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ECalendarCharts(
+                dailyMeasures: allTime,
+                measureTitle: 'notes',
+                formatMeasure: (quantity) => '$quantity',
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(EChartAllTimeRangeScrubber), findsOneWidget);
-    final today = DateTime.now().startOfDay;
-    final through = last.isAfter(today) ? last : today;
-    final defaultVisible = EChartVisibleRange.trailingDaysThrough(
-      earliest: first,
-      latest: through,
-    );
-    _expectScrubberSpans(
-      tester,
-      fullStart: first,
-      fullEnd: through,
-      visible: defaultVisible,
-    );
-    final chart = tester.widget<EChart<DateTime>>(
-      find.byKey(const ValueKey('rolling-load')),
-    );
-    expect(chart.start, defaultVisible.start);
-    expect(chart.end, defaultVisible.end);
+      expect(find.byType(EChartAllTimeRangeScrubber), findsOneWidget);
+      final defaultVisible = EChartVisibleRange.trailingDaysThrough(
+        earliest: first,
+        latest: _sampleToday,
+      );
+      _expectScrubberSpans(
+        tester,
+        fullStart: first,
+        fullEnd: _sampleToday,
+        visible: defaultVisible,
+      );
+      final chart = tester.widget<EChart<DateTime>>(
+        find.byKey(const ValueKey('rolling-load')),
+      );
+      expect(chart.start, defaultVisible.start);
+      expect(chart.end, defaultVisible.end);
 
-    final horizontalScrolls = tester
-        .widgetList<Scrollable>(find.byType(Scrollable))
-        .where((scrollable) => scrollable.axis == Axis.horizontal);
-    expect(horizontalScrolls, isEmpty);
+      final horizontalScrolls = tester
+          .widgetList<Scrollable>(find.byType(Scrollable))
+          .where((scrollable) => scrollable.axis == Axis.horizontal);
+      expect(horizontalScrolls, isEmpty);
 
-    final track = find.byKey(const ValueKey('range-scrubber-track'));
-    await tester.ensureVisible(track);
-    await tester.pumpAndSettle();
-    final trackBox = tester.getRect(track);
-    await tester.dragFrom(
-      Offset(trackBox.right - 48, trackBox.center.dy),
-      const Offset(-100, 0),
-    );
-    await tester.pumpAndSettle();
+      final track = find.byKey(const ValueKey('range-scrubber-track'));
+      await tester.ensureVisible(track);
+      await tester.pumpAndSettle();
+      final trackBox = tester.getRect(track);
+      await tester.dragFrom(
+        Offset(trackBox.right - 48, trackBox.center.dy),
+        const Offset(-100, 0),
+      );
+      await tester.pumpAndSettle();
 
-    final afterScrub = tester.widget<EChart<DateTime>>(
-      find.byKey(const ValueKey('rolling-load')),
-    );
-    expect(afterScrub.start.isBefore(defaultVisible.start), isTrue);
-    expect(afterScrub.end.isBefore(through), isTrue);
-    _expectScrubberSpans(
-      tester,
-      fullStart: first,
-      fullEnd: through,
-      visible: EChartVisibleRange(start: afterScrub.start, end: afterScrub.end),
-    );
-  });
+      final afterScrub = tester.widget<EChart<DateTime>>(
+        find.byKey(const ValueKey('rolling-load')),
+      );
+      expect(afterScrub.start.isBefore(defaultVisible.start), isTrue);
+      expect(afterScrub.end.isBefore(_sampleToday), isTrue);
+      _expectScrubberSpans(
+        tester,
+        fullStart: first,
+        fullEnd: _sampleToday,
+        visible: EChartVisibleRange(
+          start: afterScrub.start,
+          end: afterScrub.end,
+        ),
+      );
+    },
+  );
 
-  testWidgets('today sits under the scrubber against the past week', (
-    tester,
-  ) async {
-    final today = DateTime.now().startOfDay;
-    final now = DateTime(today.year, today.month, today.day, 15);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: ETheme.material3Dark,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: ECalendarCharts(
-              dailyMeasures: [
-                ECalendarDailyMeasure(
-                  date: today.shiftedByDays(-1),
-                  quantity: 14,
-                  isActive: true,
-                ),
-                ECalendarDailyMeasure(date: today, quantity: 4, isActive: true),
-              ],
-              instantQuantities: [
-                ECalendarInstantQuantity(
-                  at: today.shiftedByDays(-8).add(const Duration(hours: 12)),
-                  quantity: 100,
-                ),
-                ECalendarInstantQuantity(
-                  at: today.shiftedByDays(-1).add(const Duration(hours: 12)),
-                  quantity: 10,
-                ),
-                ECalendarInstantQuantity(at: today, quantity: 4),
-              ],
-              measureTitle: 'dosage',
-              formatMeasure: (quantity) => '${quantity}mg',
-              now: now,
+  _testWidgetsOnSampleToday(
+    'today sits under the scrubber against the past week',
+    (tester) async {
+      final now = _sampleToday.add(const Duration(hours: 15));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ETheme.material3Dark,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ECalendarCharts(
+                dailyMeasures: [
+                  ECalendarDailyMeasure(
+                    date: _sampleToday.shiftedByDays(-1),
+                    quantity: 14,
+                    isActive: true,
+                  ),
+                  ECalendarDailyMeasure(
+                    date: _sampleToday,
+                    quantity: 4,
+                    isActive: true,
+                  ),
+                ],
+                instantQuantities: [
+                  ECalendarInstantQuantity(
+                    at: _sampleToday
+                        .shiftedByDays(-8)
+                        .add(const Duration(hours: 12)),
+                    quantity: 100,
+                  ),
+                  ECalendarInstantQuantity(
+                    at: _sampleToday
+                        .shiftedByDays(-1)
+                        .add(const Duration(hours: 12)),
+                    quantity: 10,
+                  ),
+                  ECalendarInstantQuantity(at: _sampleToday, quantity: 4),
+                ],
+                measureTitle: 'dosage',
+                formatMeasure: (quantity) => '${quantity}mg',
+                now: now,
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.byType(EDaySoFarVersusWindowChart), findsOneWidget);
-    expect(
-      tester.getSize(find.byKey(const ValueKey('today-versus-window'))).height,
-      EDaySoFarVersusWindowChart.plotHeight,
-    );
-    final scrubberTop = tester
-        .getTopLeft(find.byType(EChartAllTimeRangeScrubber))
-        .dy;
-    final todayTop = tester
-        .getTopLeft(find.byKey(const ValueKey('today-versus-window')))
-        .dy;
-    expect(scrubberTop, lessThan(todayTop));
-  });
+      expect(find.byType(EDaySoFarVersusWindowChart), findsOneWidget);
+      expect(
+        tester
+            .getSize(find.byKey(const ValueKey('today-versus-window')))
+            .height,
+        EDaySoFarVersusWindowChart.plotHeight,
+      );
+      final scrubberTop = tester
+          .getTopLeft(find.byType(EChartAllTimeRangeScrubber))
+          .dy;
+      final todayTop = tester
+          .getTopLeft(find.byKey(const ValueKey('today-versus-window')))
+          .dy;
+      expect(scrubberTop, lessThan(todayTop));
+    },
+  );
 }
 
 void _expectScrubberSpans(
