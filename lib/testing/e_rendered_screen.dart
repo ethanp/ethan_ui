@@ -65,7 +65,13 @@ class ERenderedScreen._(
   }
 
   static Future<void> _loadFonts() async {
-    await ETheme.loadAssetsForWidgetTests();
+    // Drawing the backdrop through the dither shader is most of a test's time,
+    // and only a written picture shows it.
+    final bool writesPictures =
+        _renderDirectory.isNotEmpty || autoUpdateGoldenFiles;
+    await (writesPictures
+        ? ETheme.loadAssetsForWidgetTests()
+        : ETheme.loadFontsForWidgetTests());
     // Every font the app under test declares, its packages' icon fonts too.
     final manifest =
         jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
