@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  setUpAll(ETheme.loadAssetsForWidgetTests);
+  setUpAll(ETheme.loadFontsForWidgetTests);
 
   Future<void> pumpTabBar(WidgetTester tester, {ETabBadge? queueBadge}) async {
     EScreenFixture.ethansIphone.apply(tester);
