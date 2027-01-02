@@ -25,6 +25,11 @@ class const EChart<T extends Object>({
   final EChartSelectedPoint<T>? selectedPoint,
   final void Function(EChartSelectedPoint<T>? point)? onPointSelected,
   final void Function(EChartSelectedPoint<T>? point)? onHoveredPoint,
+
+  /// Called at every tap and along every sideways drag, with the plot the
+  /// chart is drawn on, so a host can look up what it marked there. Vertical
+  /// drags still scroll the page. Null leaves sideways drags to the page too.
+  final void Function(Offset local, EChartPlot plot)? onPlotScrubbed,
   final double leftPadding = 36,
   final double topPadding = 8,
   final double bottomPadding = 22,
@@ -55,6 +60,7 @@ class _EChartState<T extends Object>() extends State<EChart<T>> {
           bottomPadding: widget.bottomPadding,
           dateFocus: widget.dateFocus,
         );
+        final scrub = widget.onPlotScrubbed;
         return MouseRegion(
           onHover: (event) => _hover(event.localPosition, plot),
           onExit: (_) {
@@ -65,6 +71,12 @@ class _EChartState<T extends Object>() extends State<EChart<T>> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTapUp: (details) => _select(details.localPosition, plot),
+            onHorizontalDragStart: scrub == null
+                ? null
+                : (details) => scrub(details.localPosition, plot),
+            onHorizontalDragUpdate: scrub == null
+                ? null
+                : (details) => scrub(details.localPosition, plot),
             child: CustomPaint(
               size: Size(constraints.maxWidth, constraints.maxHeight),
               painter: _EChartPainter<T>(
@@ -99,6 +111,7 @@ class _EChartState<T extends Object>() extends State<EChart<T>> {
       series: widget.series,
     ).nearestPoint(local);
     widget.onPointSelected?.call(selected);
+    widget.onPlotScrubbed?.call(local, plot);
   }
 }
 
