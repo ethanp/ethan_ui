@@ -32,11 +32,12 @@ class const EDitheredGradient({
   static Future<void> loadShaderForWidgetTests() =>
       _DitheredGradientProgram.loadNow();
 
-  /// Keeps widgets from loading the shader program in the background, so they
-  /// go on painting plain gradients. Has no effect once it is loaded, and
-  /// [loadShaderForWidgetTests] still loads it.
+  /// Makes widgets paint plain gradients until [loadShaderForWidgetTests] is
+  /// called: drops a shader program that is loaded or on its way, since test
+  /// files run as one bundle share it, and keeps widgets from loading it in
+  /// the background.
   static void stayPlainForWidgetTests() =>
-      _DitheredGradientProgram.skipBackgroundLoad();
+      _DitheredGradientProgram.unloadAndStayPlain();
 
   /// Whether [paintOn] dithers yet. Starts the shader's load, and notifies
   /// once it is done.
@@ -86,24 +87,34 @@ abstract final class _DitheredGradientProgram() {
   static void startLoadingOnce() {
     if (loaded.value != null || _isLoading || _isBackgroundLoadSkipped) return;
     _isLoading = true;
-    unawaited(_load());
+    unawaited(_loadInBackground());
   }
 
-  static void skipBackgroundLoad() => _isBackgroundLoadSkipped = true;
+  static void unloadAndStayPlain() {
+    _isBackgroundLoadSkipped = true;
+    loaded.value = null;
+  }
 
   static Future<void> loadNow() async {
     if (loaded.value != null) return;
     _isLoading = true;
-    await _load();
+    loaded.value = await _load();
   }
 
-  static Future<void> _load() async {
+  static Future<void> _loadInBackground() async {
+    final ui.FragmentProgram? program = await _load();
+    // Skipping may have been asked for while this load was under way.
+    if (_isBackgroundLoadSkipped) return;
+    loaded.value = program;
+  }
+
+  /// Null when the shader cannot be loaded, which is reported outside tests.
+  static Future<ui.FragmentProgram?> _load() async {
     Object? lastError;
     StackTrace? lastStackTrace;
     for (final String assetKey in _assetKeys) {
       try {
-        loaded.value = await ui.FragmentProgram.fromAsset(assetKey);
-        return;
+        return await ui.FragmentProgram.fromAsset(assetKey);
       } catch (error, stackTrace) {
         lastError = error;
         lastStackTrace = stackTrace;
@@ -112,7 +123,7 @@ abstract final class _DitheredGradientProgram() {
     _isLoading = false;
     // `flutter test` runs on the host's Skia backend, for which the shader is
     // not compiled; widgets there keep painting the plain gradient.
-    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return null;
     FlutterError.reportError(
       FlutterErrorDetails(
         exception: lastError!,
@@ -121,6 +132,7 @@ abstract final class _DitheredGradientProgram() {
         context: ErrorDescription('loading the dithered gradient shader'),
       ),
     );
+    return null;
   }
 }
 
