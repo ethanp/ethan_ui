@@ -24,6 +24,10 @@ class AppError(
 }) {
   static const _recentLogEntryCount = 75;
 
+  /// More lines on the app for every [report], such as the version of the
+  /// server it talks to, read as the report is made.
+  static List<String> Function() moreAboutApp = () => const [];
+
   final DateTime occurredAt = DateTime.now();
 
   String get message => '$_operation: ${_summary ?? _error}';
@@ -36,6 +40,7 @@ class AppError(
     sections: [
       ErrorReportSection('App', [
         '$title on ${defaultTargetPlatform.name}, $_buildMode build',
+        ...moreAboutApp(),
       ]),
       ErrorReportSection('Error (${_error.runtimeType})', [
         (_fullDescription ?? '$_error').trimRight(),
