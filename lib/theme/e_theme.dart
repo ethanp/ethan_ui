@@ -122,7 +122,16 @@ abstract final class ETheme() {
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         constraints: BoxConstraints(maxWidth: ELayout.sheetMaxWidth),
-        backgroundColor: Colors.transparent,
+        // Solid, so a sheet that draws no surface of its own still hides the
+        // screen behind it.
+        backgroundColor: EColors.backgroundLift,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(ELayout.radiusXl),
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: EColors.surface,
