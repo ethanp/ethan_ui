@@ -203,11 +203,19 @@ abstract final class ETheme() {
   }
 
   /// Widget tests use Ahem / empty icon glyphs unless the fonts are
-  /// registered, and paint gradients plain (banded) unless the dither shader
-  /// is loaded: widgets load it in the background, which never completes
-  /// inside a widget test.
+  /// registered, and paint gradients plain (banded) until the dither shader
+  /// is loaded: widgets load it in the background, which completes at no
+  /// predictable frame of a widget test.
   static Future<void> loadAssetsForWidgetTests() async {
     await EDitheredGradient.loadShaderForWidgetTests();
+    await loadFontsForWidgetTests();
+  }
+
+  /// [loadAssetsForWidgetTests] without the dither shader, for tests that
+  /// write no pictures. Layout is the same, and a test's software renderer
+  /// takes a second or more to draw a phone's backdrop through the shader.
+  static Future<void> loadFontsForWidgetTests() async {
+    EDitheredGradient.stayPlainForWidgetTests();
     GoogleFonts.config.allowRuntimeFetching = false;
     final fontsDir = _materialFontsDir();
     if (fontsDir == null) return;

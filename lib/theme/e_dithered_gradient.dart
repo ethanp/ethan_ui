@@ -32,6 +32,12 @@ class const EDitheredGradient({
   static Future<void> loadShaderForWidgetTests() =>
       _DitheredGradientProgram.loadNow();
 
+  /// Keeps widgets from loading the shader program in the background, so they
+  /// go on painting plain gradients. Has no effect once it is loaded, and
+  /// [loadShaderForWidgetTests] still loads it.
+  static void stayPlainForWidgetTests() =>
+      _DitheredGradientProgram.skipBackgroundLoad();
+
   /// Whether [paintOn] dithers yet. Starts the shader's load, and notifies
   /// once it is done.
   static ValueListenable<Object?> get shaderLoad {
@@ -75,12 +81,15 @@ abstract final class _DitheredGradientProgram() {
   static final ValueNotifier<ui.FragmentProgram?> loaded =
       ValueNotifier<ui.FragmentProgram?>(null);
   static bool _isLoading = false;
+  static bool _isBackgroundLoadSkipped = false;
 
   static void startLoadingOnce() {
-    if (loaded.value != null || _isLoading) return;
+    if (loaded.value != null || _isLoading || _isBackgroundLoadSkipped) return;
     _isLoading = true;
     unawaited(_load());
   }
+
+  static void skipBackgroundLoad() => _isBackgroundLoadSkipped = true;
 
   static Future<void> loadNow() async {
     if (loaded.value != null) return;
